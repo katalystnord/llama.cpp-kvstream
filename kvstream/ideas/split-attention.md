@@ -1,4 +1,3 @@
-
 # Split attention: the CPU and the GPU over one KV cache
 
 When a long context streams from RAM, most of the KV cache crosses PCIe for every token the model writes, and the link becomes the limit. Meanwhile the CPU sits next to that same memory with little to do. Split attention gives it part of the work: the CPU attends over the oldest pages in place in RAM, the GPU attends over the rest, and the GPU merges the two results exactly. Less data crosses the link, and both processors work at once.
@@ -18,7 +17,7 @@ In practice, greedy test answers were identical word for word with and without t
 
 ## Why it can pay
 
-Measured on an RX 9070 desktop (Ryzen 9 5900X, dual-channel DDR4-3200, PCIe 4.0):
+On the RX 9070 desktop (Ryzen 9 5900X, dual-channel DDR4-3200, PCIe 4.0):
 
 - **The PCIe route** carries about 24 GB/s of cache to the GPU while the model writes at depth.
 - **The CPU route** reads the cache straight from RAM. For its share only the query goes to the CPU and a partial output plus its log-sum-exp come back: about 0.4 MB per token for all 16 attention layers, instead of gigabytes.
@@ -50,41 +49,41 @@ Set `LLAMA_KV_SPLIT` to `auto` or to a fixed share such as `0.3`. It is off when
 
 ## The CPU kernel
 
-ggml's CPU flash attention was written for correctness tests, not for this hot path. These changes made it 2 to 2.3x faster for the split:
+The CPU part runs a decode path written for this: grouped-query, whole rows, blocks of 16 cells, with log-sum-exp output. It is 2 to 2.3x faster than ggml's stock CPU flash attention. Details and the step-by-step gains: [CPU attention kernel](cpu-attention.md).
 
-| step | CPU alone, 1 / 5 query tokens | Saluki 150K, no drafting | Qwen3.8 125K, MTP drafting |
-| --- | --- | --- | --- |
-| first split | 15 / 4.5 GB/s | 10.1 t/s (share 0.2) | |
-| whole rows per work item | 19.6 / 4.5 GB/s | 11.4 t/s (0.3) | 15.9 t/s at 0.2 (33.8 without) |
-| blocks of 16 rows | 25 / 7.3 GB/s | 11.5 t/s (0.3) | 31.7 t/s at 0.1 |
-| batched q8_0 scores, vector exp | 27 to 36 / 8.3 to 9.9 GB/s | 11.3 t/s (0.3), 11.7 (0.4) | 23.1 t/s at 0.3 (32.6 without) |
+## Results by system
 
-- **Grouped-query path:** one work item serves all 6 query heads that share a KV head, so each K/V row is read and converted once.
-- **Whole rows:** the host store interleaves the 4 KV heads in each row, so a work item reads whole rows rather than a quarter of each.
-- **Blocks:** scores for 16 cells at a time, then one softmax step, with q8_0 dot products in batches and exponentials 8 rows at a time.
+| system | model | context | without split | with split (auto) | ceiling (CPU part skipped) |
+| --- | --- | --- | --- | --- | --- |
+| RX 9070 desktop | Saluki 27B, no drafting | 150K | 8.9 t/s | 11.3 t/s at share 0.3 (+27%) | 12.6 t/s at 0.3, 16.3 at 0.5 |
+| RX 9070 desktop | Saluki 27B, no drafting | 250K | 3.9 t/s | 5.3 t/s (+36%) | |
+| RX 9070 desktop | Qwen3.8 27B, MTP drafting | 125K | 32.6 to 34.0 t/s | 33.6 t/s (auto stays at no split) | 39.4 t/s at 0.3 |
+| RX 9070 desktop | any, whole cache in the pool | 30K | 33.7 to 33.9 t/s | 33.8 t/s (auto never splits) | |
+| GTX 1650 laptop | Qwen3.5 4B, no drafting | 125K | 7.0 t/s (7.1 restored) | 8.3 t/s (+19%; +25% once settled at 0.3) | 11.0 t/s |
+| GTX 1650 laptop | Qwen3.5 4B, no drafting | 64K | 13.9 t/s (14.0 restored) | 13.8 t/s (auto stays off) | 14.3 t/s |
 
-## Results
+The ceiling is a measurement mode (`LLAMA_KV_SPLIT_NOOP`) that skips the CPU part, so its output is wrong on purpose; it shows how much the split could give with a CPU part that took no time.
 
-Saluki 27B at 150K on the RX 9070 desktop, 2420 MiB decode pool on the GPU, no drafting:
+### RX 9070 desktop
+
+Saluki 27B at 150K, 2420 MiB decode pool, no drafting:
 
 <picture>
   <source media="(prefers-color-scheme: dark)" srcset="../docs/figures/split-dark.svg">
   <img src="../docs/figures/split-light.svg" alt="Saluki 27B at 150K: 8.9 tokens per second without the split, 11.3 with 30% of the streamed pages on the CPU, 11.7 with 40%; if the CPU part took no time, 12.6 at 30% and 16.3 at 50%">
 </picture>
 
-- **The gain:** 8.9 &rarr; 11.3 t/s at a share of 0.3 (+27%), and 11.7 at 0.4.
-- **The ceiling:** a measurement mode that skips the CPU part (`LLAMA_KV_SPLIT_NOOP`, output wrong on purpose) reaches 12.6 t/s at 0.3 and 16.3 at 0.5. The real split is close to the ceiling at 0.3. Beyond that the CPU part is the critical path.
-- **Memory bandwidth:** with the split, the PCIe stream and the CPU together read about 42 GB/s from DDR4 whose peak is about 51 GB/s. On that desktop there is little left to gain without faster memory.
-- **At 250K:** Saluki writes 5.3 t/s with the split against 3.9 without.
-- **No regression where nothing streams:** at 30K the whole cache fits on the GPU and auto never splits (33.8 t/s against 33.7 to 33.9 without).
+- **Close to the ceiling at 0.3.** Beyond that, the CPU part is the critical path.
+- **Memory bandwidth:** with the split, the PCIe stream and the CPU together read about 42 GB/s from DDR4 whose peak is about 51 GB/s. There is little left to gain on this system without faster memory.
+- **With speculative decoding** (MTP drafting) the model verifies 4 to 5 drafted tokens per step, so the CPU part has 5 times as many query vectors per KV head and becomes bound by arithmetic. Fixed shares lose speed (23.1 t/s at 0.3 against 32.6 without), and auto stays at no split. The ceiling shows roughly 1.3 to 1.4x would be available per verify pass with a CPU part 2 to 3x faster than today's.
 
-### Where it does not pay: speculative decoding
+### GTX 1650 laptop
 
-With MTP drafting the model verifies 4 to 5 drafted tokens per step, so the CPU part has 5 times as many query vectors per KV head. It becomes bound by arithmetic rather than memory. Fixed shares lose speed (Qwen3.8 at 125K: 23.1 t/s at 0.3 against 32.6 without), and auto stays at no split (33.6 t/s against 32.6 to 34.0 without). The ceiling measurement shows roughly 1.3 to 1.4x would be available per verify pass with a CPU part 2 to 3x faster than today's.
+Qwen3.5 4B, q8_0 K and V, 6 CPU threads, RaymondHuang's CUDA fork with the [split attention patches](../cuda/patches/).
 
-### On an NVIDIA laptop GPU
-
-On an NVIDIA laptop (GTX 1650 Max-Q, i7-9750H, DDR4-2667, PCIe 3.0) with Qwen3.5 4B, the split gives +19% at 125K over a short answer and +25% once auto has settled at 0.3. At 64K little streams and auto stays off. Every layer's output was checked against exact attention there: as close with the split as without. [Details](../second-machine/README.md).
+- **+19% at 125K** over a short answer, and +25% once auto has settled at 0.3.
+- **At 64K** little streams, and auto stays off, as it should.
+- **Exactness:** every layer's output was checked against exact attention (`LLAMA_KV_SPLIT_VERIFY`): as close with the split as without.
 
 ## Related work
 
@@ -96,7 +95,7 @@ Upstream llama.cpp has nothing like this. As far as we found, an exact split ins
 
 ## Limits
 
-- HIP (RDNA 4) only in this fork. Elsewhere the split switches itself off with a warning. The CUDA results come from six patches to RaymondHuang's fork, in `kvstream/second-machine/patches/`.
+- HIP (RDNA 4) only in this fork. Elsewhere the split switches itself off with a warning. On CUDA it runs in RaymondHuang's fork with the patches in [`kvstream/cuda/patches/`](../cuda/patches/).
 - No gain with speculative decoding (above).
 - The gain is bounded by host memory bandwidth, which the stream and the CPU share.
 
@@ -107,4 +106,4 @@ LLAMA_KV_SPLIT=auto MODEL=/path/to/model.gguf kvstream/scripts/serve-long.sh 163
 LLAMA_KV_SPLIT=0.3 LLAMA_KV_SPLIT_THREADS=12 MODEL=... kvstream/scripts/serve-long.sh 163840 8090
 ```
 
-The work is also on the branch `split-attention`, one commit per step, with the tags `split-attention-v1` and `split-attention-v2`. The scripts behind the tables are `kvstream/bench/run-contention.sh`, `run-split.sh` and `run-split-sweep.sh`, and the logs are in `kvstream/results/rx9070-ryzen5900x/`.
+The scripts behind the tables are `kvstream/bench/run-contention.sh`, `run-split.sh` and `run-split-sweep.sh`, and the logs are in `kvstream/results/rx9070-ryzen5900x/`.

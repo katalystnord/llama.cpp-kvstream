@@ -58,6 +58,15 @@ Option 1, narrowed to what the logs show. `llama_kv_stream::evict()` writes page
 
 The copy engine itself comes from [achyudh's fork](https://github.com/achyudh/llama.cpp); the problem was reported there as a comment on [pull request 1](https://github.com/achyudh/llama.cpp/pull/1#issuecomment-6508771793). Split attention is not involved: the stalls happened with `LLAMA_KV_SPLIT` unset, and before split attention existed.
 
+## Results by system
+
+| system | model and setting | before the fix | after the fix |
+| --- | --- | --- | --- |
+| RX 9070 desktop | Saluki 27B, 256K window, 250K-token prompt, 2420 MiB pool | 7 of 11 deep reads stalled | 6 of 6 clean; prompt reading 302 to 314 t/s (311 before) |
+| GTX 1650 laptop | | does not apply | does not apply |
+
+On the laptop the deadlock cannot occur in this form: it comes from how ROCm's runtime maps copy engines to SDMA queues, and the laptop runs CUDA.
+
 ## Reproduce
 
 ```bash

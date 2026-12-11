@@ -22,15 +22,22 @@ SITE_URL = "https://katalystnord.github.io" + BASEURL
 
 # repository path -> site path (without the .html ending)
 PAGES = {
-    "kvstream/README.md": "results",
-    "kvstream/design/split-attention.md": "split-attention",
-    "kvstream/design/copy-stall.md": "copy-stall",
-    "kvstream/second-machine/README.md": "nvidia-laptop",
+    "kvstream/README.md": "ideas",
+    "kvstream/systems.md": "systems",
+    "kvstream/run.md": "run",
+    "kvstream/ideas/kv-streaming.md": "ideas/kv-streaming",
+    "kvstream/ideas/q8-v-cache.md": "ideas/q8-v-cache",
+    "kvstream/ideas/gpu-pool.md": "ideas/gpu-pool",
+    "kvstream/ideas/split-attention.md": "ideas/split-attention",
+    "kvstream/ideas/cpu-attention.md": "ideas/cpu-attention",
+    "kvstream/ideas/read-once.md": "ideas/read-once",
+    "kvstream/ideas/copy-stall.md": "ideas/copy-stall",
 }
 # descriptions for pages whose first paragraph does not summarise them
 DESCRIPTIONS = {
-    "kvstream/README.md": "Every measurement table, the tested systems, the long-context probe, and how to build and run "
-    "the long-context server.",
+    "kvstream/README.md": "Each idea of llama.cpp-kvstream with its headline result on each tested system.",
+    "kvstream/systems.md": "The systems the ideas were measured on, the models used on each, and where their logs are.",
+    "kvstream/run.md": "Build and run the long-context server on ROCm, the CUDA patches, the probe and the bench scripts.",
 }
 # targets that already have a hand-written page
 ALIASES = {"README.md": ""}
@@ -149,6 +156,19 @@ def main():
         "",
     ]
 
+    # the home page shows the idea-by-system matrix from kvstream/README.md (one source)
+    readme = open("kvstream/README.md", encoding="utf-8").read()
+    start = readme.index("| idea |")
+    end = readme.index("\n\n", start)
+    matrix = rewrite_links(readme[start:end], "kvstream/README.md")
+    index = os.path.join(out, "index.md")
+    with open(index, encoding="utf-8") as f:
+        home = f.read()
+    if "@@MATRIX@@" not in home:
+        sys.exit("index.md: no @@MATRIX@@ placeholder")
+    with open(index, "w", encoding="utf-8") as f:
+        f.write(home.replace("@@MATRIX@@", matrix))
+
     for src, dst in PAGES.items():
         with open(src, encoding="utf-8") as f:
             text = f.read()
@@ -160,7 +180,10 @@ def main():
         front = ["---", f"title: {yaml_str(title)}"]
         if desc:
             front.append(f"description: {yaml_str(desc)}")
-        front += [f"source: {src}", "---", ""]
+        front += [f"source: {src}"]
+        if dst.startswith("ideas/"):
+            front.append("idea: true")
+        front += ["---", ""]
         dst_file = os.path.join(out, dst + ".md")
         os.makedirs(os.path.dirname(dst_file), exist_ok=True)
         with open(dst_file, "w", encoding="utf-8") as f:

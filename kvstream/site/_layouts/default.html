@@ -36,9 +36,9 @@
         <span>llama.cpp-kvstream</span>
       </a>
       <nav class="nav-links" aria-label="Primary">
-        {% assign nav = "results|Results,split-attention|Split attention,copy-stall|Copy stall,nvidia-laptop|NVIDIA laptop" | split: "," %}
-        {% for item in nav %}{% assign parts = item | split: "|" %}{% assign href = '/' | append: parts[0] | append: '.html' %}
-        <a href="{{ href | relative_url }}"{% if page.url == href %} aria-current="page"{% endif %}>{{ parts[1] }}</a>{% endfor %}
+        <a href="{{ '/ideas.html' | relative_url }}"{% if page.idea or page.url == "/ideas.html" %} aria-current="page"{% endif %}>Ideas</a>
+        <a href="{{ '/systems.html' | relative_url }}"{% if page.url == "/systems.html" %} aria-current="page"{% endif %}>Tested systems</a>
+        <a href="{{ '/run.html' | relative_url }}"{% if page.url == "/run.html" %} aria-current="page"{% endif %}>How to run</a>
         <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a>
         <a href="https://github.com/katalystnord/llama.cpp-kvstream" class="nav-gh">GitHub</a>
       </nav>
@@ -47,6 +47,13 @@
 
   <main class="container">
     <article class="content">
+      {% if page.idea %}
+      <nav class="idea-bar" aria-label="Ideas">
+        <span>Ideas:</span>
+        {% for i in site.data.ideas %}{% assign href = '/ideas/' | append: i.id | append: '.html' %}
+        <a href="{{ href | relative_url }}"{% if page.url == href %} aria-current="page"{% endif %}>{{ i.name }}</a>{% endfor %}
+      </nav>
+      {% endif %}
       {{ content }}
     </article>
   </main>

@@ -2,7 +2,7 @@
 """Build data.json (the figure numbers, each with its log) from results/gtx1650-i7-9750h."""
 import json, os
 H = os.path.dirname(os.path.abspath(__file__))
-R = os.path.join(H, 'results', 'gtx1650-i7-9750h')
+R = os.path.join(H, '..', 'results', 'gtx1650-i7-9750h')
 
 def rows(name):
     p = os.path.join(R, name)
