@@ -21,7 +21,7 @@ The numbers come from these systems. They are examples of where the stream has b
 | CPU | Ryzen 9 5900X, 12 cores | Core i7-9750H, 6 cores |
 | Memory | 60 GB dual-channel DDR4-3200 | 32 GB dual-channel DDR4-2667 |
 | Bus | PCIe 4.0 x16 | PCIe 3.0 x16 |
-| Software | Ubuntu, ROCm 7.1 (Ubuntu packages), this fork | Ubuntu, CUDA 12.4, RaymondHuang's CUDA fork with [six patches](second-machine/patches/) |
+| Software | Ubuntu, this fork; tested with ROCm 7.1, 7.2 and 10.2 (the logged runs: ROCm 7.1, Ubuntu packages) | Ubuntu, CUDA 12.4, RaymondHuang's CUDA fork with [six patches](second-machine/patches/) |
 | Logs | `results/rx9070-ryzen5900x/` | `results/gtx1650-i7-9750h/` |
 
 The upstream fork's own numbers (see [README-kvstream-fork.md](../README-kvstream-fork.md)) come from an RX 9070 XT with IQ4_XS weights, recommend PCIe 5.0 and DDR5, and are not directly comparable: the XT has 64 compute units and a higher power limit.
