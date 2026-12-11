@@ -4,15 +4,24 @@ description: "A llama.cpp fork that keeps the KV cache in host RAM and streams t
 ---
 
 <div class="hero">
+<div class="hero-grid">
+<div>
   <span class="hero-tag">llama.cpp · KV streaming · ROCm/HIP · CUDA</span>
   <h1>Long context on a consumer GPU</h1>
-  <p>A llama.cpp fork that keeps the KV cache in host RAM and streams the pages each step needs to the GPU. At depth the CPU attends over part of the cache in parallel with the GPU, and the two parts merge exactly. On a 16 GB RX 9070 a 27B model runs at 250K tokens of context, where plain llama.cpp stops at 48K. Every number has a log and a script in the repository.</p>
+  <p>A llama.cpp fork that keeps the KV cache in host RAM and streams the pages each step needs to the GPU. At depth the CPU attends over part of the cache in parallel with the GPU, and the two parts merge exactly. Every number has a log and a script in the repository.</p>
   <div class="hero-actions">
     <a class="btn btn-primary" href="#ideas-and-results-by-system">Ideas and results</a>
     <a class="btn" href="./systems.html">Tested systems</a>
     <a class="btn" href="./run.html">How to run</a>
     <a class="btn" href="https://github.com/katalystnord/llama.cpp-kvstream">GitHub</a>
   </div>
+</div>
+<div class="hero-stats">
+  <div class="hero-stat"><b>250K</b><span>tokens of context for a 27B model on a 16 GB RX 9070; plain llama.cpp stops at 48K</span></div>
+  <div class="hero-stat"><b>+27%</b><span>writing speed at 150K with split attention, exact merge; +19% on a GTX 1650 laptop</span></div>
+  <div class="hero-stat"><b>4.6 s</b><span>to ask again about a 125K-token document after a restart, instead of 212 s to read it</span></div>
+</div>
+</div>
 </div>
 
 ## Ideas and results by system
