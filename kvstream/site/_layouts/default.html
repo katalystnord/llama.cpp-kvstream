@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  {% seo %}
+  <link rel="icon" type="image/svg+xml" href="{{ '/assets/favicon.svg' | relative_url }}">
+  <link rel="stylesheet" href="{{ '/assets/css/style.css' | relative_url }}">
+  {% if page.url == "/" %}
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@type": "SoftwareSourceCode",
+    "name": "llama.cpp-kvstream",
+    "description": {{ site.description | jsonify }},
+    "url": {{ '/' | absolute_url | jsonify }},
+    "codeRepository": "https://github.com/katalystnord/llama.cpp-kvstream",
+    "programmingLanguage": ["C++", "HIP", "Python"],
+    "runtimePlatform": "ROCm",
+    "operatingSystem": ["Linux"],
+    "license": "https://github.com/katalystnord/llama.cpp-kvstream/blob/main/LICENSE",
+    "author": {
+      "@type": "Organization",
+      "name": "Katalyst Nord",
+      "url": "https://github.com/katalystnord"
+    }
+  }
+  </script>
+  {% endif %}
+</head>
+<body>
+  <header class="site-header">
+    <div class="nav-inner">
+      <a class="brand" href="{{ '/' | relative_url }}">
+        <span class="brand-mark" aria-hidden="true"><i></i><i></i><i></i></span>
+        <span>llama.cpp-kvstream</span>
+      </a>
+      <nav class="nav-links" aria-label="Primary">
+        {% assign nav = "results|Results,split-attention|Split attention,copy-stall|Copy stall,nvidia-laptop|NVIDIA laptop" | split: "," %}
+        {% for item in nav %}{% assign parts = item | split: "|" %}{% assign href = '/' | append: parts[0] | append: '.html' %}
+        <a href="{{ href | relative_url }}"{% if page.url == href %} aria-current="page"{% endif %}>{{ parts[1] }}</a>{% endfor %}
+        <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a>
+        <a href="https://github.com/katalystnord/llama.cpp-kvstream" class="nav-gh">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="container">
+    <article class="content">
+      {{ content }}
+    </article>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-inner">
+      <span>llama.cpp-kvstream · long context by streaming the KV cache · Katalyst Nord</span>
+      <span>
+        <a href="{{ '/llms.txt' | relative_url }}">llms.txt</a> ·
+        <a href="https://github.com/katalystnord/llama.cpp-kvstream/tree/main/kvstream/results">Raw logs</a> ·
+        <a href="{{ '/NOTICE.txt' | relative_url }}">Theme credits</a> ·
+        <a href="https://github.com/katalystnord/llama.cpp-kvstream/blob/main/LICENSE">MIT</a>
+      </span>
+    </div>
+  </footer>
+</body>
+</html>
