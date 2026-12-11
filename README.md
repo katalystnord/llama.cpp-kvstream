@@ -139,7 +139,7 @@ Qwen3.5 4B (Q4_K_M), since a 27B model does not fit 4 GB; q8_0 cache, no draftin
 Linux, ROCm and an RDNA4 GPU (gfx1201):
 
 ```bash
-kvstream/scripts/build-rocm.sh                                   # HIP build into build-hip/
+UI_DIST=/path/to/llama.cpp/build/tools/ui/dist kvstream/scripts/build-rocm.sh   # HIP build into build-hip/
 MODEL=/path/to/Qwen3.8-27B.gguf kvstream/scripts/serve-long.sh 204800 8090
 LLAMA_KV_SPLIT=auto MODEL=... kvstream/scripts/serve-long.sh 163840 8090   # with split attention
 python3 kvstream/bench/longctx.py 8090 125000                    # the long-context probe
