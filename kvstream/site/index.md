@@ -121,7 +121,7 @@ The numbers come from these systems. They are examples of where the stream has b
 | CPU | Ryzen 9 5900X | Core i7-9750H |
 | Memory | dual-channel DDR4-3200 | dual-channel DDR4-2667 |
 | Bus | PCIe 4.0 x16 | PCIe 3.0 x16 |
-| Stack | ROCm 7.1, this fork | CUDA 12.4, RaymondHuang's fork + 6 patches |
+| Stack | this fork, ROCm 7.1, 7.2 and 10.2 (logged runs: 7.1) | CUDA 12.4, RaymondHuang's fork + 6 patches |
 
 </div>
 <div markdown="1">
