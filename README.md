@@ -9,6 +9,8 @@ merge exactly.
 > not a serving gateway. Every number has a log in `kvstream/results/` and a script in `kvstream/bench/`. Where
 > something does not help, it says so.
 
+Project site: <https://katalystnord.github.io/llama.cpp-kvstream/>
+
 ## Ideas and results by system
 
 Each idea has its own page with the same layout: what it is, how it works, results on each tested system, limits,
