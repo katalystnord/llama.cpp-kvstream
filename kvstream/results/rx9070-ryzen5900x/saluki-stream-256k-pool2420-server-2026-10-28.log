@@ -1,13 +1,13 @@
 0.00.039.573 I srv  llama_server: initializing ...
 0.00.039.582 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
 0.00.039.861 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
-0.00.042.172 I srv    load_model: loading model '~/models/gguf/underdog-saluki-27b/Underdog-Saluki-27B-1.0-IQ2-mix.gguf'
+0.00.042.172 I srv    load_model: loading model 'models/underdog-saluki-27b/Underdog-Saluki-27B-1.0-IQ2-mix.gguf'
 0.07.527.138 I cmn          init: llama threadpool init, n_threads = 12
 0.07.618.136 W load_hparams: Qwen-VL models require at minimum 1024 image tokens to function correctly on grounding tasks
 0.07.618.138 W load_hparams: if you encounter problems with accuracy, try adding --image-min-tokens 1024
 0.07.618.138 W load_hparams: more info: https://github.com/ggml-org/llama.cpp/issues/16842
 
-0.07.770.150 I srv    load_model: loaded multimodal model, '~/models/gguf/underdog-saluki-27b/mmproj-Underdog-Saluki-27B-1.0-Q8_0.gguf'
+0.07.770.150 I srv    load_model: loaded multimodal model, 'models/underdog-saluki-27b/mmproj-Underdog-Saluki-27B-1.0-Q8_0.gguf'
 0.07.824.745 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 262144, kv_unified = 'false'
 0.07.829.926 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
 0.07.829.979 I srv  llama_server: model loaded

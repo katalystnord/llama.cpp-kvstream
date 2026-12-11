@@ -1,7 +1,7 @@
 0.00.134.524 I srv  llama_server: initializing ...
 0.00.134.537 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
 0.00.134.890 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
-0.00.137.228 I srv    load_model: loading model '~/code/kv-stream-brick/models/Qwen3.5-4B-Q4_K_M.gguf'
+0.00.137.228 I srv    load_model: loading model 'models/Qwen3.5-4B-Q4_K_M.gguf'
 0.01.722.645 W memory_phase: phase=prefill parent=939524096 compute=635726080 kv_pool=18304768 writer=280576 attention=285212672 persistent_kv=0 publication_stage=0 unused=0 reclaimed_compute=0 capture=external transition_us=0 arena_gen=1 kv_revision=1 resident_pages=3 ring_slots=8 active_pages=0 streaming=0 last_h2d_bytes=0 last_h2d_calls=0 copy_ms=0.000 elapsed_ms=0.000
 0.01.726.958 I cmn          init: llama threadpool init, n_threads = 6
 0.01.729.104 W KV_reload: bytes=4456448 calls=16 padded_rows=256 drain_us=1 upload_us=541 begin_us=36184875422 end_us=36184875972
@@ -446,7 +446,7 @@
 17.53.513.937 I slot print_timing: id  0 | task 466 |       total time =  739182.70 ms / 64235 tokens
 17.53.513.938 I slot print_timing: id  0 | task 466 |    graphs reused =        457
 17.53.516.060 I slot      release: id  0 | task 466 | stop processing: n_tokens = 64234, truncated = 0
-17.57.420.563 I slot save_slot_ch: id  0 | task -1 | appended 2 context checkpoint(s) (100.501 MiB) to '~/code/kv-stream-brick/slots/probe-64000.bin'
+17.57.420.563 I slot save_slot_ch: id  0 | task -1 | appended 2 context checkpoint(s) (100.501 MiB) to 'slots/probe-64000.bin'
 17.58.318.778 I slot get_availabl: id  0 | task -1 | selected slot by LRU, t_last = 37256662931
 18.02.329.560 I slot launch_slot_: id  0 | task 876 | processing task, is_child = 0
 18.02.347.129 W memory_phase: phase=prefill parent=939524096 compute=635726080 kv_pool=18304768 writer=280576 attention=285212672 persistent_kv=0 publication_stage=0 unused=0 reclaimed_compute=0 capture=external transition_us=2500 arena_gen=7 kv_revision=7 resident_pages=3 ring_slots=8 active_pages=0 streaming=0 last_h2d_bytes=32866304 last_h2d_calls=6 copy_ms=0.000 elapsed_ms=0.000
@@ -956,6 +956,6 @@
 54.24.572.325 I slot print_timing: id  0 | task 876 |       total time = 2182242.74 ms / 125273 tokens
 54.24.572.325 I slot print_timing: id  0 | task 876 |    graphs reused =        648
 54.24.576.539 I slot      release: id  0 | task 876 | stop processing: n_tokens = 125272, truncated = 0
-54.33.452.887 I slot save_slot_ch: id  0 | task -1 | appended 2 context checkpoint(s) (100.501 MiB) to '~/code/kv-stream-brick/slots/probe-125000.bin'
+54.33.452.887 I slot save_slot_ch: id  0 | task -1 | appended 2 context checkpoint(s) (100.501 MiB) to 'slots/probe-125000.bin'
 54.33.461.865 I srv    operator(): operator(): cleaning up before exit...
 54.33.464.712 W ~llama_context:  CUDA_Host compute buffer size of   0.5549 MiB, does not match expectation of  74.2774 MiB

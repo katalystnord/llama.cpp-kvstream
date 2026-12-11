@@ -1,47 +1,46 @@
-From 32f07399267bf46e83eec11dc0609e6c968e5fe5 Mon Sep 17 00:00:00 2001
+From 1710662967b69cd0cf16d37a5b5077367a63977e Mon Sep 17 00:00:00 2001
 From: David <david@katalystnord.com>
 Date: Thu, 29 Oct 2026 18:59:44 +0100
-Subject: [PATCH 6/6] tests, scripts: test-fa-lse and brick's measurement
- scripts
+Subject: [PATCH 6/6] tests, scripts: test-fa-lse and the measurement scripts
 
-test-fa-lse (from beast): CPU attention over two parts of K/V merged by their
-LSE equals attention over all of it. scripts/kv-stream-brick: the build, the
-split smoke test and sweep, the release measurement set with beast's probe, and
+test-fa-lse: CPU attention over two parts of K/V merged by their
+LSE equals attention over all of it. scripts/kv-stream-split: the build, the
+split smoke test and sweep, the release measurement set with the long-context probe, and
 the standalone CPU attention benchmark.
 
 Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
 ---
- scripts/kv-stream-brick/README.md        |  20 ++
- scripts/kv-stream-brick/build.sh         |   8 +
- scripts/kv-stream-brick/fa-cpu.cpp       |  60 ++++++
- scripts/kv-stream-brick/longctx.py       |  68 ++++++
- scripts/kv-stream-brick/measure.sh       |  73 +++++++
- scripts/kv-stream-brick/probe-longctx.py |  56 +++++
- scripts/kv-stream-brick/split-smoke.sh   |  14 ++
- scripts/kv-stream-brick/split-sweep.sh   |  40 ++++
+ scripts/kv-stream-split/README.md        |  20 ++
+ scripts/kv-stream-split/build.sh         |   8 +
+ scripts/kv-stream-split/fa-cpu.cpp       |  60 ++++++
+ scripts/kv-stream-split/longctx.py       |  68 ++++++
+ scripts/kv-stream-split/measure.sh       |  73 +++++++
+ scripts/kv-stream-split/probe-longctx.py |  56 +++++
+ scripts/kv-stream-split/split-smoke.sh   |  14 ++
+ scripts/kv-stream-split/split-sweep.sh   |  40 ++++
  tests/CMakeLists.txt                     |   1 +
  tests/test-fa-lse.cpp                    | 260 +++++++++++++++++++++++
  10 files changed, 600 insertions(+)
- create mode 100644 scripts/kv-stream-brick/README.md
- create mode 100755 scripts/kv-stream-brick/build.sh
- create mode 100644 scripts/kv-stream-brick/fa-cpu.cpp
- create mode 100644 scripts/kv-stream-brick/longctx.py
- create mode 100755 scripts/kv-stream-brick/measure.sh
- create mode 100644 scripts/kv-stream-brick/probe-longctx.py
- create mode 100755 scripts/kv-stream-brick/split-smoke.sh
- create mode 100755 scripts/kv-stream-brick/split-sweep.sh
+ create mode 100644 scripts/kv-stream-split/README.md
+ create mode 100755 scripts/kv-stream-split/build.sh
+ create mode 100644 scripts/kv-stream-split/fa-cpu.cpp
+ create mode 100644 scripts/kv-stream-split/longctx.py
+ create mode 100755 scripts/kv-stream-split/measure.sh
+ create mode 100644 scripts/kv-stream-split/probe-longctx.py
+ create mode 100755 scripts/kv-stream-split/split-smoke.sh
+ create mode 100755 scripts/kv-stream-split/split-sweep.sh
  create mode 100644 tests/test-fa-lse.cpp
 
-diff --git a/scripts/kv-stream-brick/README.md b/scripts/kv-stream-brick/README.md
+diff --git a/scripts/kv-stream-split/README.md b/scripts/kv-stream-split/README.md
 new file mode 100644
-index 000000000..7fd661320
+index 000000000..16f14e016
 --- /dev/null
-+++ b/scripts/kv-stream-brick/README.md
++++ b/scripts/kv-stream-split/README.md
 @@ -0,0 +1,20 @@
-+# kv-stream-brick scripts
++# kv-stream-split scripts
 +
-+Scripts behind brick's measurements (GTX 1650 Max-Q 4 GB, i7-9750H, Qwen3.5 4B Q4_K_M). They expect a work folder
-+($KV_STREAM_BRICK, default ~/code/kv-stream-brick) holding this clone as llama.cpp-adaptive-kv-streaming (built in
++Scripts behind the laptop measurements (GTX 1650 Max-Q 4 GB, i7-9750H, Qwen3.5 4B Q4_K_M). They expect a work folder
++($KV_STREAM_DIR, default ~/kv-stream-split) holding this clone as llama.cpp-adaptive-kv-streaming (built in
 +build-sm75 by build.sh), the model in models/, and runs/, slots/ and results/ for output.
 +
 +- build.sh: the sm_75 build (configure with -DGGML_CUDA_KV_STREAM_D512=OFF).
@@ -50,7 +49,7 @@ index 000000000..7fd661320
 +  with CPU attention over the whole context.
 +- split-sweep.sh: reads a prompt once, saves the slot, then restores it for each split setting.
 +- measure.sh: the release set (plain, spill 1, spill 2, stream, split, stream at 250K). It runs probe-longctx.py,
-+  copied to $KV_STREAM_BRICK/probe/longctx.py, with PROBE_SRC pointing at a `git archive` of this fork's src, common
++  copied to $KV_STREAM_DIR/probe/longctx.py, with PROBE_SRC pointing at a `git archive` of this fork's src, common
 +  and tools/server at bcf1a81d6.
 +- fa-cpu.cpp: standalone CPU flash attention benchmark in the split's shape. Build:
 +  g++ -O2 -std=c++17 -Iggml/include -Iggml/src fa-cpu.cpp -Lbuild-sm75/bin -lggml -lggml-base -lggml-cpu
@@ -58,25 +57,25 @@ index 000000000..7fd661320
 +Split attention environment: LLAMA_KV_SPLIT=auto or a fraction in (0, 1); LLAMA_KV_SPLIT_THREADS (default two thirds
 +of the hardware threads); LLAMA_KV_SPLIT_DEBUG; LLAMA_KV_SPLIT_VERIFY; LLAMA_KV_SPLIT_NOOP (measuring only, output
 +wrong).
-diff --git a/scripts/kv-stream-brick/build.sh b/scripts/kv-stream-brick/build.sh
+diff --git a/scripts/kv-stream-split/build.sh b/scripts/kv-stream-split/build.sh
 new file mode 100755
-index 000000000..24b0d6d36
+index 000000000..86e69f17e
 --- /dev/null
-+++ b/scripts/kv-stream-brick/build.sh
++++ b/scripts/kv-stream-split/build.sh
 @@ -0,0 +1,8 @@
 +#!/bin/bash
-+# Build for brick (sm_75). Configured with -DGGML_CUDA_KV_STREAM_D512=OFF (local patch): the six head-512
++# Build for sm_75 (GTX 1650 Max-Q). Configured with -DGGML_CUDA_KV_STREAM_D512=OFF (local patch): the six head-512
 +# kv-stream-mma-runtime units need more than 24 GB of RAM each in cicc and are only used by Gemma 4.
 +set -e
-+B=${KV_STREAM_BRICK:-$HOME/code/kv-stream-brick}/llama.cpp-adaptive-kv-streaming/build-sm75
++B=${KV_STREAM_DIR:-$HOME/kv-stream-split}/llama.cpp-adaptive-kv-streaming/build-sm75
 +echo "== $(date +%T) build, 3 jobs"
 +cmake --build "$B" --target llama-server llama-bench test-cuda-compiled-features test-kv-stream-model --parallel 3
 +echo "== $(date +%T) BUILD OK"
-diff --git a/scripts/kv-stream-brick/fa-cpu.cpp b/scripts/kv-stream-brick/fa-cpu.cpp
+diff --git a/scripts/kv-stream-split/fa-cpu.cpp b/scripts/kv-stream-split/fa-cpu.cpp
 new file mode 100644
 index 000000000..2675202c8
 --- /dev/null
-+++ b/scripts/kv-stream-brick/fa-cpu.cpp
++++ b/scripts/kv-stream-split/fa-cpu.cpp
 @@ -0,0 +1,60 @@
 +// Time ggml CPU flash attention in the split's shape: one query row, 16 heads over 4 KV heads of 256,
 +// q8_0 K and q4_0 V in token-major rows (the host store layout), with a zero mask and the LSE output.
@@ -138,11 +137,11 @@ index 000000000..2675202c8
 +        best, total/(reps-1), bytes/(best*1e-3)/1e9, lse[0], out[0]);
 +    ggml_threadpool_free(pool);
 +}
-diff --git a/scripts/kv-stream-brick/longctx.py b/scripts/kv-stream-brick/longctx.py
+diff --git a/scripts/kv-stream-split/longctx.py b/scripts/kv-stream-split/longctx.py
 new file mode 100644
 index 000000000..8027378ee
 --- /dev/null
-+++ b/scripts/kv-stream-brick/longctx.py
++++ b/scripts/kv-stream-split/longctx.py
 @@ -0,0 +1,68 @@
 +#!/usr/bin/env python3
 +"""Long-context runs against a running llama-server: exact-length token prompts, greedy, one JSON line per run.
@@ -212,19 +211,19 @@ index 000000000..8027378ee
 +
 +if __name__ == "__main__":
 +    main()
-diff --git a/scripts/kv-stream-brick/measure.sh b/scripts/kv-stream-brick/measure.sh
+diff --git a/scripts/kv-stream-split/measure.sh b/scripts/kv-stream-split/measure.sh
 new file mode 100755
-index 000000000..d7dbcf363
+index 000000000..738134182
 --- /dev/null
-+++ b/scripts/kv-stream-brick/measure.sh
++++ b/scripts/kv-stream-split/measure.sh
 @@ -0,0 +1,73 @@
 +#!/bin/bash
-+# The release measurement set (MEASURE-LIKE-BEAST.md) on brick: Qwen3.5 4B Q4_K_M, q8_0 K and V, greedy, no drafting
-+# (no MTP head), batch and ubatch 256 everywhere. Probe: probe/longctx.py (beast's, prompt text from the fork at
++# The release measurement set on a GTX 1650 Max-Q: Qwen3.5 4B Q4_K_M, q8_0 K and V, greedy, no drafting
++# (no MTP head), batch and ubatch 256 everywhere. Probe: probe/longctx.py (the llama.cpp-kvstream probe, prompt text from the fork at
 +# bcf1a81d6 in probe/src-bcf1a81d6). Each run logs the server, the probe JSON, the answers, and a sample every 2 s of
 +# GPU memory, power, SM clock, temperature, throttle reasons and the server's RSS.
 +# usage: measure.sh RUN...   RUN: plain spill1 spill2 stream split stream250
-+H=${KV_STREAM_BRICK:-$HOME/code/kv-stream-brick}
++H=${KV_STREAM_DIR:-$HOME/kv-stream-split}
 +O=$H/results/gtx1650-i7-9750h; mkdir -p $O/answers $H/slots
 +BIN=$H/llama.cpp-adaptive-kv-streaming/build-sm75/bin/llama-server
 +COMMON=(-m $H/models/Qwen3.5-4B-Q4_K_M.gguf --parallel 1 --n-gpu-layers 999 --flash-attn on --fit off
@@ -291,11 +290,11 @@ index 000000000..d7dbcf363
 +  probe 250000 stream@250000; stop ;;
 +esac; done
 +say "MEASURE DONE: $*"
-diff --git a/scripts/kv-stream-brick/probe-longctx.py b/scripts/kv-stream-brick/probe-longctx.py
+diff --git a/scripts/kv-stream-split/probe-longctx.py b/scripts/kv-stream-split/probe-longctx.py
 new file mode 100644
-index 000000000..7d1b4053e
+index 000000000..6ca9338a8
 --- /dev/null
-+++ b/scripts/kv-stream-brick/probe-longctx.py
++++ b/scripts/kv-stream-split/probe-longctx.py
 @@ -0,0 +1,56 @@
 +#!/usr/bin/env python3
 +"""Long-context probe for the kv-stream fork (2026-10-28). Builds a prompt of about N tokens from llama.cpp's own source
@@ -306,8 +305,8 @@ index 000000000..7d1b4053e
 +PORT, TARGET = int(sys.argv[1]), int(sys.argv[2])
 +LABEL = sys.argv[3] if len(sys.argv) > 3 else ''
 +URL = 'http://127.0.0.1:%d' % PORT
-+NEEDLE = 'Note for the reader: the code word for the beast test is MARMALADE-7.'
-+QUESTION = ('\n\nQuestion 1: what is the code word for the beast test, exactly as written above? '
++NEEDLE = 'Note for the reader: the code word for the long-context test is MARMALADE-7.'
++QUESTION = ('\n\nQuestion 1: what is the code word for the long-context test, exactly as written above? '
 +            'Question 2: in about 150 words, what does the file llama-context.cpp above do? Answer both briefly.')
 +
 +
@@ -353,16 +352,16 @@ index 000000000..7d1b4053e
 +                  'prefill_tps': round(tm.get('prompt_per_second', 0), 1), 'decode_tps': round(tm.get('predicted_per_second', 0), 1),
 +                  'draft': '%s/%s' % (tm.get('draft_n_accepted'), tm.get('draft_n')),
 +                  'needle_found': 'MARMALADE-7' in ans, 'answer_start': ans[:300]}, ensure_ascii=False))
-diff --git a/scripts/kv-stream-brick/split-smoke.sh b/scripts/kv-stream-brick/split-smoke.sh
+diff --git a/scripts/kv-stream-split/split-smoke.sh b/scripts/kv-stream-split/split-smoke.sh
 new file mode 100755
-index 000000000..422df8a7f
+index 000000000..a3b3672ff
 --- /dev/null
-+++ b/scripts/kv-stream-brick/split-smoke.sh
++++ b/scripts/kv-stream-split/split-smoke.sh
 @@ -0,0 +1,14 @@
 +#!/bin/bash
 +# Split attention smoke test: same prompt with and without LLAMA_KV_SPLIT, greedy; compare answers.
 +# usage: [LLAMA_KV_SPLIT_VERIFY=1] split-smoke.sh CTX ARENA_MIB PROMPT_TOKENS LABEL [FRAC|off] [THREADS]
-+H=${KV_STREAM_BRICK:-$HOME/code/kv-stream-brick}
++H=${KV_STREAM_DIR:-$HOME/kv-stream-split}
 +CTX=$1 ARENA=$2 N=$3 LABEL=$4 FRAC=${5:-off} THREADS=${6:-8}
 +if [ "$FRAC" != off ]; then export LLAMA_KV_SPLIT=$FRAC LLAMA_KV_SPLIT_THREADS=$THREADS LLAMA_KV_SPLIT_DEBUG=1; fi
 +$H/llama.cpp-adaptive-kv-streaming/build-sm75/bin/llama-server -m $H/models/Qwen3.5-4B-Q4_K_M.gguf \
@@ -373,11 +372,11 @@ index 000000000..422df8a7f
 +python3 -I -u $H/longctx.py 8098 $LABEL $H/runs/split.jsonl $N
 +kill $PID; wait $PID 2>/dev/null
 +grep -E 'split attention|split:|split verify' $H/runs/split-$LABEL.log | tail -4
-diff --git a/scripts/kv-stream-brick/split-sweep.sh b/scripts/kv-stream-brick/split-sweep.sh
+diff --git a/scripts/kv-stream-split/split-sweep.sh b/scripts/kv-stream-split/split-sweep.sh
 new file mode 100755
-index 000000000..f6e524546
+index 000000000..d62f1324b
 --- /dev/null
-+++ b/scripts/kv-stream-brick/split-sweep.sh
++++ b/scripts/kv-stream-split/split-sweep.sh
 @@ -0,0 +1,40 @@
 +#!/bin/bash
 +# Split attention sweep: the prompt at DEPTH is read once and the slot saved; each setting restarts the server,
@@ -385,7 +384,7 @@ index 000000000..f6e524546
 +# Settings "fraction:threads": "none:0" = split code off (stock write-combined host store),
 +# "0:0" = split off with the cached host store (control), "0.3:6" = CPU share 0.3 with 6 threads.
 +# usage: split-sweep.sh CTX ARENA_MIB DEPTH "SETTINGS..." [TAG]     results: runs/split.jsonl, logs runs/sweep-*.log
-+H=${KV_STREAM_BRICK:-$HOME/code/kv-stream-brick}
++H=${KV_STREAM_DIR:-$HOME/kv-stream-split}
 +CTX=$1 ARENA=$2 DEPTH=$3 SETTINGS=$4 TAG=${5:-sweep}
 +SLOTS=$H/slots; mkdir -p $SLOTS; FILE=fill-$CTX-$ARENA-$DEPTH.bin
 +say() { echo "[$(date +%T)] $*"; }

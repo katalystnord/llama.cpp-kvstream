@@ -11,12 +11,12 @@ N=$(cd "$(dirname "$0")" && pwd); R=$(cd "$N/../.." && pwd)
 M=${MODEL:?set MODEL}; PS=${PLAIN_SERVER:?set PLAIN_SERVER to an everyday llama-server}
 TPL=(); [ -n "$TEMPLATE" ] && TPL=(--chat-template-file "$TEMPLATE")
 say() { echo "[$(date +%F\ %T)] $*"; }
-vram() { echo $(( $(cat /sys/class/drm/card1/device/mem_info_vram_used) / 1048576 )); }
+vram() { echo $(( $(cat /sys/class/drm/${DRM_CARD:-card1}/device/mem_info_vram_used) / 1048576 )); }
 up() { local u=$1 s=$(date +%s)
   until [ "$(curl -s -m 3 -o /dev/null -w '%{http_code}' http://127.0.0.1:8099/health)" = 200 ]; do
     systemctl --user is-active -q $u.scope || { say "$u: server exited"; return 1; }; sleep 2; done; }
 down() { systemctl --user stop $1.scope; sleep 3; systemctl --user kill -s KILL $1.scope 2>/dev/null; sleep 2; }
-systemctl --user stop llama-server.service llama-proxy.service llama-long.service 2>/dev/null
+if [ -n "$GPU_FREE_CMD" ]; then eval "$GPU_FREE_CMD"; fi  # optional: stop whatever else holds the GPU
 [ "$(vram)" -gt 4000 ] && { say "GPU memory in use ($(vram) MiB), not starting"; exit 1; }
 SPEC="--spec-type draft-mtp --spec-draft-n-max 4"
 
@@ -56,5 +56,5 @@ if up kvs-stream; then
   for d in 8000 32000 64000; do python3 -I -u "$N/longctx.py" 8099 $d "stream@$d" | sed -E 's/"answer_start".*//'; done
 fi
 down kvs-stream
-systemctl --user start llama-proxy.socket && say "router socket started again"
+if [ -n "$GPU_RESTORE_CMD" ]; then eval "$GPU_RESTORE_CMD"; fi  # optional: start it again
 say "RUN DONE"

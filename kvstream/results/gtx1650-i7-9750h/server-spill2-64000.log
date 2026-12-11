@@ -1,7 +1,7 @@
 0.00.080.564 I srv  llama_server: initializing ...
 0.00.080.576 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
 0.00.080.954 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
-0.00.083.147 I srv    load_model: loading model '~/code/kv-stream-brick/models/Qwen3.5-4B-Q4_K_M.gguf'
+0.00.083.147 I srv    load_model: loading model 'models/Qwen3.5-4B-Q4_K_M.gguf'
 0.01.776.003 I cmn          init: llama threadpool init, n_threads = 6
 0.04.601.259 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 131072, kv_unified = 'false'
 0.04.605.829 I srv  llama_server: model loaded

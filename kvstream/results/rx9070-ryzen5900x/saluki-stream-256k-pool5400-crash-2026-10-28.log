@@ -1,10 +1,10 @@
 [2026-10-28 18:30:20] pool 5400 MiB, up after 9 s: VRAM 11080 MiB, server RSS 9731792 KiB
 Traceback (most recent call last):
-  File "<repo>/beast/tests/longctx.py", line 44, in <module>
+  File "<repo>/kvstream/bench/longctx.py", line 44, in <module>
     d = post('/v1/chat/completions', {'model': 'x', 'temperature': 0, 'max_tokens': 400,
                                       'chat_template_kwargs': {'enable_thinking': False},
                                       'messages': [{'role': 'user', 'content': body + QUESTION}]})
-  File "<repo>/beast/tests/longctx.py", line 17, in post
+  File "<repo>/kvstream/bench/longctx.py", line 17, in post
     return json.load(urllib.request.urlopen(req, timeout=timeout))
                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
@@ -88,5 +88,5 @@ Traceback (most recent call last):
     raise URLError(err)
 urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
 [2026-10-28 18:38:07] after image: VRAM 11262 MiB
-./run-saluki.sh: line 37: 2838056 Aborted                    (core dumped) systemd-run --user --scope -q --unit=kvs-saluki nice -n 10 "$R/beast/serve-long.sh" ${CTX:-135168} 8099 > "$N/server-saluki.log" 2>&1 < /dev/null
+./run-saluki.sh: line 37: 2838056 Aborted                    (core dumped) systemd-run --user --scope -q --unit=kvs-saluki nice -n 10 "$R/kvstream/scripts/serve-long.sh" ${CTX:-135168} 8099 > "$N/server-saluki.log" 2>&1 < /dev/null
 [2026-10-28 18:38:08] RUN DONE

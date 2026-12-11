@@ -7,7 +7,7 @@ N=$(cd "$(dirname "$0")" && pwd); R=$(cd "$N/../.." && pwd)
 IMG=${1:?usage: run-saluki.sh <page-image.png>   (any scanned page with a table)}
 D=${SALUKI_DIR:?set SALUKI_DIR to the folder holding Underdog-Saluki-27B-1.0-IQ2-mix.gguf and its mmproj}
 say() { echo "[$(date +%F\ %T)] $*"; }
-vram() { echo $(( $(cat /sys/class/drm/card1/device/mem_info_vram_used) / 1048576 )); }
+vram() { echo $(( $(cat /sys/class/drm/${DRM_CARD:-card1}/device/mem_info_vram_used) / 1048576 )); }
 [ "$(vram)" -gt 4000 ] && { say "GPU memory in use ($(vram) MiB), not starting"; exit 1; }
 
 export MODEL=$D/Underdog-Saluki-27B-1.0-IQ2-mix.gguf MMPROJ=$D/mmproj-Underdog-Saluki-27B-1.0-Q8_0.gguf CTV=q8_0

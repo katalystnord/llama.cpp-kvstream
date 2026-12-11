@@ -9,7 +9,7 @@ N=$(cd "$(dirname "$0")" && pwd); R=$(cd "$N/../.." && pwd)
 [ -n "$MODEL" ] || MODEL=${SALUKI_DIR:?set SALUKI_DIR to the folder holding Underdog-Saluki-27B-1.0-IQ2-mix.gguf, or MODEL}/Underdog-Saluki-27B-1.0-IQ2-mix.gguf
 SLOTS=${SLOTS:?set SLOTS to a folder with room for the slot file (about 5 GB at 150K)}
 say() { echo "[$(date +%F\ %T)] $*"; }
-vram() { echo $(( $(cat /sys/class/drm/card1/device/mem_info_vram_used) / 1048576 )); }
+vram() { echo $(( $(cat /sys/class/drm/${DRM_CARD:-card1}/device/mem_info_vram_used) / 1048576 )); }
 [ "$(vram)" -gt 4000 ] && { say "GPU memory in use ($(vram) MiB), not starting"; exit 1; }
 DEPTH=${DEPTH:-150000}; FILE=split-sweep-$(basename "$MODEL" .gguf | cut -c1-24)-$DEPTH.bin
 CONFIGS=${CONFIGS:-"0:0 0.2:8 0.4:8 0.2:12 0.4:12 0.3:16"}
@@ -30,7 +30,7 @@ stop() { systemctl --user stop kvs-sweep.scope; sleep 3; systemctl --user kill -
 # a failed start leaves nothing running on the port
 trap 'systemctl --user stop kvs-sweep.scope 2>/dev/null' EXIT
 
-systemctl --user stop llama-server.service llama-proxy.service llama-long.service 2>/dev/null
+if [ -n "$GPU_FREE_CMD" ]; then eval "$GPU_FREE_CMD"; fi  # optional: stop whatever else holds the GPU
 if [ ! -s "$SLOTS/$FILE" ]; then
   start fill 0 0 || exit 1
   python3 -I -u "$N/longctx.py" 8099 $DEPTH "fill@$DEPTH"
@@ -45,5 +45,5 @@ for c in $CONFIGS; do
   grep 'split:' "$N/server-sweep-$name.log" | tail -2
   stop
 done
-systemctl --user start llama-proxy.socket && say "router socket started again"
+if [ -n "$GPU_RESTORE_CMD" ]; then eval "$GPU_RESTORE_CMD"; fi  # optional: start it again
 say "SWEEP DONE"

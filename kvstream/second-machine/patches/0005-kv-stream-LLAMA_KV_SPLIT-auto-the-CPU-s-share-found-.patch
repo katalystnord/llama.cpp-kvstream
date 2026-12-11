@@ -1,10 +1,10 @@
-From 23c6b8ff1c86698b789d1eab5ae8b6700371036a Mon Sep 17 00:00:00 2001
+From f610867f9c22e36c4c1b634886a5f34853f9416d Mon Sep 17 00:00:00 2001
 From: David <david@katalystnord.com>
 Date: Thu, 29 Oct 2026 18:59:44 +0100
 Subject: [PATCH 5/6] kv-stream: LLAMA_KV_SPLIT=auto, the CPU's share found by
  measuring; LLAMA_KV_SPLIT_NOOP
 
-Beast's tuner: from share 0 a step of 0.1 is kept when decode steps get at least
+The tuner (as in the HIP fork): from share 0 a step of 0.1 is kept when decode steps get at least
 2% faster (windows of 16 steps, the first two after a change skipped, steps
 slower than three times the median left out); it settles and looks again after
 512 steps or when the streamed part changes by a quarter. Nothing splits while
@@ -25,7 +25,7 @@ Co-Authored-By: Claude Opus 5.5 <noreply@anthropic.com>
  1 file changed, 123 insertions(+), 7 deletions(-)
 
 diff --git a/src/llama-kv-stream-resident.cpp b/src/llama-kv-stream-resident.cpp
-index c81f0b221..c84c6481d 100644
+index c81f0b221..ecf9b4e84 100644
 --- a/src/llama-kv-stream-resident.cpp
 +++ b/src/llama-kv-stream-resident.cpp
 @@ -46,7 +46,7 @@ struct resident_split {
@@ -120,7 +120,7 @@ index c81f0b221..c84c6481d 100644
          return true;
      }
  
-+    // LLAMA_KV_SPLIT=auto (beast's tuner): the share for the coming decode step. The time since the previous decode step
++    // LLAMA_KV_SPLIT=auto: the share for the coming decode step. The time since the previous decode step
 +    // started counts for the share that step used. A window's time is its mean over 16 steps after two skipped, without
 +    // steps slower than three times the median. From share 0, a step of 0.1 is kept when at least 2% faster; it settles,
 +    // then looks again after 512 steps or when the streamed tokens change by a quarter. Nothing streams: no split.

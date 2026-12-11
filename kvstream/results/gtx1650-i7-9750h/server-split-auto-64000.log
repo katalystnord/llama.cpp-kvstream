@@ -1,7 +1,7 @@
 0.00.108.761 I srv  llama_server: initializing ...
 0.00.108.773 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
 0.00.109.125 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
-0.00.111.526 I srv    load_model: loading model '~/code/kv-stream-brick/models/Qwen3.5-4B-Q4_K_M.gguf'
+0.00.111.526 I srv    load_model: loading model 'models/Qwen3.5-4B-Q4_K_M.gguf'
 0.02.109.493 W create: split attention on: CPU share of the streamed pages measured (auto), 6 threads
 0.02.155.383 W create: split attention on: CPU share of the streamed pages measured (auto), 6 threads
 0.02.156.223 W memory_phase: phase=prefill parent=939524096 compute=635726080 kv_pool=18304768 writer=280576 attention=285212672 persistent_kv=0 publication_stage=0 unused=0 reclaimed_compute=0 capture=external transition_us=0 arena_gen=1 kv_revision=1 resident_pages=3 ring_slots=8 active_pages=0 streaming=0 last_h2d_bytes=0 last_h2d_calls=0 copy_ms=0.000 elapsed_ms=0.000
@@ -10,7 +10,7 @@
 0.02.486.729 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 131072, kv_unified = 'false'
 0.02.491.232 I srv  llama_server: model loaded
 0.02.491.237 I srv  llama_server: listening on http://127.0.0.1:8099
-0.05.039.494 I slot load_slot_ch: id  0 | task -1 | restored 2 context checkpoint(s) from '~/code/kv-stream-brick/slots/probe-64000.bin'
+0.05.039.494 I slot load_slot_ch: id  0 | task -1 | restored 2 context checkpoint(s) from 'slots/probe-64000.bin'
 0.05.648.782 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.998
 0.05.648.977 I slot launch_slot_: id  0 | task 1 | processing task, is_child = 0
 0.05.979.869 W create: split attention on: CPU share of the streamed pages measured (auto), 6 threads

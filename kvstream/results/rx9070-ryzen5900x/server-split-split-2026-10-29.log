@@ -1,7 +1,7 @@
 0.00.036.375 I srv  llama_server: initializing ...
 0.00.036.388 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
 0.00.036.834 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
-0.00.038.781 I srv    load_model: loading model '~/models/gguf/underdog-saluki-27b/Underdog-Saluki-27B-1.0-IQ2-mix.gguf'
+0.00.038.781 I srv    load_model: loading model 'models/underdog-saluki-27b/Underdog-Saluki-27B-1.0-IQ2-mix.gguf'
 0.25.752.841 I cmn          init: llama threadpool init, n_threads = 12
 0.26.054.377 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 163840, kv_unified = 'false'
 0.26.061.115 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)

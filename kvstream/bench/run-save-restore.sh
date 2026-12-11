@@ -4,8 +4,8 @@
 N=$(cd "$(dirname "$0")" && pwd); R=$(cd "$N/../.." && pwd)
 DEPTH=${DEPTH:-125000}; SLOTS=${SLOTS:-$HOME/llm-cache/slots}; mkdir -p "$SLOTS"
 say() { echo "[$(date +%F\ %T)] $*"; }
-vram() { echo $(( $(cat /sys/class/drm/card1/device/mem_info_vram_used) / 1048576 )); }
-systemctl --user stop llama-server.service llama-proxy.service 2>/dev/null; sleep 3
+vram() { echo $(( $(cat /sys/class/drm/${DRM_CARD:-card1}/device/mem_info_vram_used) / 1048576 )); }
+if [ -n "$GPU_FREE_CMD" ]; then eval "$GPU_FREE_CMD"; sleep 3; fi  # optional: stop whatever else holds the GPU
 [ "$(vram)" -gt 4000 ] && { say "GPU memory in use ($(vram) MiB), not starting"; exit 1; }
 start() {
   systemd-run --user --scope -q --unit=kvs-saverestore "$R/kvstream/scripts/serve-long.sh" 204800 8099 --slot-save-path "$SLOTS" \

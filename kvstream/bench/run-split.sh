@@ -8,7 +8,7 @@
 N=$(cd "$(dirname "$0")" && pwd); R=$(cd "$N/../.." && pwd)
 D=${SALUKI_DIR:?set SALUKI_DIR to the folder holding Underdog-Saluki-27B-1.0-IQ2-mix.gguf}
 say() { echo "[$(date +%F\ %T)] $*"; }
-vram() { echo $(( $(cat /sys/class/drm/card1/device/mem_info_vram_used) / 1048576 )); }
+vram() { echo $(( $(cat /sys/class/drm/${DRM_CARD:-card1}/device/mem_info_vram_used) / 1048576 )); }
 [ "$(vram)" -gt 4000 ] && { say "GPU memory in use ($(vram) MiB), not starting"; exit 1; }
 DEPTH=${DEPTH:-150000}; FRAC=${FRAC:-0.4}
 export MODEL=$D/Underdog-Saluki-27B-1.0-IQ2-mix.gguf CTV=q8_0 POOL_MIB=2420 SPEC="--spec-type none"
@@ -31,11 +31,11 @@ run() {  # mode split-fraction
   systemctl --user kill -s KILL kvs-split-$mode.scope 2>/dev/null; sleep 2
 }
 
-systemctl --user stop llama-server.service llama-proxy.service llama-long.service 2>/dev/null
+if [ -n "$GPU_FREE_CMD" ]; then eval "$GPU_FREE_CMD"; fi  # optional: stop whatever else holds the GPU
 run split "$FRAC"
 run nosplit 0
 for f in fill write1 write2; do
   cmp -s "$ANSWER_DIR/split-$f.txt" "$ANSWER_DIR/nosplit-$f.txt" && say "$f: answers identical" || say "$f: answers differ"
 done
-systemctl --user start llama-proxy.socket && say "router socket started again"
+if [ -n "$GPU_RESTORE_CMD" ]; then eval "$GPU_RESTORE_CMD"; fi  # optional: start it again
 say "RUN DONE"

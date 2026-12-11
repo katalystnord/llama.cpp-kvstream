@@ -4,10 +4,10 @@ Long context on a 16 GB consumer GPU: a llama.cpp fork that runs a 27B model at 
 AMD Radeon RX 9070, where plain llama.cpp stops at 48K. The KV cache lives in host RAM and the pages each step needs
 stream to the card; at depth the CPU attends over part of the cache in parallel with the GPU.
 
-> Scope. This is a fork of llama.cpp (through achyudh's KV-streaming branch) with measurements on one machine: an RX
-> 9070 (the non-XT card, 16 GB), a Ryzen 9 5900X, dual-channel DDR4 and PCIe 4.0. It is not a new inference engine
-> and not a serving gateway. Every number below has a log in `kvstream/results/` and a script in `kvstream/bench/`.
-> Where something does not help, it says so.
+> Scope. This is a fork of llama.cpp (through achyudh's KV-streaming branch). It is not a new inference engine and
+> not a serving gateway. Tested systems include, for example, an AMD desktop with an RX 9070 (the non-XT card, 16 GB),
+> a Ryzen 9 5900X, dual-channel DDR4 and PCIe 4.0, and an NVIDIA laptop GPU (below). Every number has a log in
+> `kvstream/results/` and a script in `kvstream/bench/`. Where something does not help, it says so.
 
 ## What you get
 
@@ -63,7 +63,7 @@ the Saluki model file the published size and its vision projector the published 
 
 ## What each piece adds
 
-| piece | from | effect, measured on the machine above |
+| piece | from | effect, measured on the RX 9070 desktop |
 |---|---|---|
 | KV streaming | achyudh's fork | context 48K -> 250K on 16 GB; at 125K about 9 to 10x faster writing than spilling the cache to RAM |
 | 8-bit V cache in the streaming kernel | this repository | long context usable for coding (the 4-bit V cache made the model loop); 8 to 35% slower than 4-bit (runs at different power caps) |
@@ -85,13 +85,13 @@ the rest, and the GPU merges the two parts exactly through their log-sum-exp; le
 
 - Exact up to rounding: the parts merge by their log-sum-exp, which is exact arithmetic. Short greedy answers
   (about 160 tokens) were identical with and without the split; over longer answers the wording can drift at near-ties,
-  as with any change of kernel. On the second machine every layer's output was checked against exact attention: as
+  as with any change of kernel. On the NVIDIA laptop every layer's output was checked against exact attention: as
   close with the split as without.
 - No regressions: nothing splits while the whole cache fits on the GPU (at 30K: 33.8 t/s with auto, 33.7 to 33.9
   without), and auto starts at no split and keeps a larger CPU share only while each token gets faster.
 - Where it does not pay: with speculative decoding (verifying 4 to 5 drafted tokens at once) the CPU part is bound by
   arithmetic, and auto stays at no split (Qwen3.8 at 125K: 33.6 t/s against 32.6 to 34.0 without).
-- The limit on this machine is memory: with the split, the PCIe stream and the CPU together read about 42 GB/s from
+- The limit on the RX 9070 desktop is memory: with the split, the PCIe stream and the CPU together read about 42 GB/s from
   dual-channel DDR4-3200, whose peak is about 51 GB/s.
 - Off unless `LLAMA_KV_SPLIT` is set (`auto`, or a fixed share); `LLAMA_KV_SPLIT_THREADS` sets the CPU threads.
   HIP (RDNA4) only for now; elsewhere it switches itself off with a warning.
@@ -108,9 +108,9 @@ Design and every measurement: [kvstream/design/split-attention.md](kvstream/desi
 A long document read once can be saved with its cache (4.2 GB at 125K) and questioned again after a restart within
 seconds (`kvstream/bench/run-save-restore.sh`).
 
-## On a second machine: an NVIDIA laptop
+## Another example: an NVIDIA laptop GPU
 
-The same runs on a very different machine: a ThinkPad X1 Extreme Gen 2 with a GTX 1650 Max-Q (4 GB, 35 W, Turing),
+The same runs on very different hardware: a laptop with a GTX 1650 Max-Q (4 GB, 35 W, Turing),
 an i7-9750H (6 cores), 32 GB of DDR4-2667 and PCIe 3.0. It runs
 [RaymondHuang210129's CUDA streaming fork](https://github.com/RaymondHuang210129/llama.cpp-adaptive-kv-streaming)
 at bcf1a81d6 with six patches from this work: a build option, the CPU attention kernel, a cached host copy of the
@@ -128,7 +128,7 @@ Qwen3.5 4B (Q4_K_M), since a 27B model does not fit 4 GB; q8_0 cache, no draftin
 
 - The stream reaches 2.9 times plain's context; where both run it costs at most 1.2%.
 - Against spilling at 64K it writes 2.6 times faster than CPU attention and 4.5 times faster than driver paging
-  (beast: about 10 times). Reading speed is level with spilling at these depths: on this GPU reading is bound by its
+  (the RX 9070 desktop: about 10 times). Reading speed is level with spilling at these depths: on this GPU reading is bound by its
   arithmetic, not by where the cache lives. Spilling at 125K was not measured (each request needs more than 30
   minutes).
 - Split attention: +19% at 125K over a short answer, +25% once auto has settled (at 0.3); at 64K little streams and
@@ -151,10 +151,11 @@ Options, the probe, and every run script: [kvstream/README.md](kvstream/README.m
 
 - Only models whose attention has head size 256 and 6 query heads per KV head stream (Qwen3.8 27B and models built on
   it). Other shapes need kernel variants that do not exist yet.
-- This fork is tested on Linux with ROCm and an RDNA4 GPU only. On NVIDIA, the measurements above use RaymondHuang's
-  CUDA fork with the patches in `kvstream/second-machine/`, on one laptop.
-- An intermittent copy stall: in some deep runs a page copy never lands and the stream's watchdog stops the server
-  (3 times so far, all with Saluki, while reading 160K to 250K; logs in `kvstream/results/`). Under investigation.
+- This fork is tested on Linux with ROCm and RDNA 4 GPUs. On NVIDIA, the measurements above use RaymondHuang's CUDA
+  fork with the patches in `kvstream/second-machine/`.
+- A copy stall that could stop deep reads (a deadlock between the stream's copies and HIP's write-backs in one SDMA
+  queue) is fixed: evicted pages are written back by a kernel. Explanation and verification:
+  [kvstream/design/copy-stall.md](kvstream/design/copy-stall.md).
 - Based on llama.cpp from 2026-10-21, not rebased onto current upstream.
 - The fork's own numbers (100+ t/s) come from an RX 9070 XT with IQ4_XS weights and a 4-bit V cache, and its README
   recommends PCIe 5.0 and DDR5; the numbers here are from the cheaper non-XT card on PCIe 4.0 and DDR4, with an 8-bit
@@ -181,8 +182,8 @@ Not related: [microsoft/KVstream](https://github.com/microsoft/KVstream) is an H
 | | |
 |---|---|
 | `kvstream/README.md` | all tables, how to run, the probe |
-| `kvstream/design/` | split attention, the tiered KV scheduler |
-| `kvstream/results/rx9070-ryzen5900x/` | the raw logs behind every number |
+| `kvstream/design/` | split attention, the copy stall |
+| `kvstream/results/` | the raw logs behind every number, one folder per tested system |
 | `kvstream/docs/figures/` | the figures and `data.json`, which names the log of each number (`kvstream/scripts/make-figures.py` redraws them) |
 | branch `main` | everything above |
 | branch `split-attention` | the split attention work, commit by commit; tags `split-attention-v1`, `split-attention-v2` |

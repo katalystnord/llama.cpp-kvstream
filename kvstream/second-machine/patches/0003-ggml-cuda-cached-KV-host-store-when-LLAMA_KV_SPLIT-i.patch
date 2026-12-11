@@ -1,4 +1,4 @@
-From 6dcc93678a58dafb7688730ad8ca4a9b35255eac Mon Sep 17 00:00:00 2001
+From 786e0646579a34015d28ab57bc2554f983e7930b Mon Sep 17 00:00:00 2001
 From: David <david@katalystnord.com>
 Date: Thu, 29 Oct 2026 18:59:44 +0100
 Subject: [PATCH 3/6] ggml-cuda: cached KV host store when LLAMA_KV_SPLIT is

@@ -1,13 +1,13 @@
 0.00.035.495 I srv  llama_server: initializing ...
 0.00.035.505 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
 0.00.035.798 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
-0.00.037.632 I srv    load_model: loading model '~/models/gguf/underdog-saluki-27b/Underdog-Saluki-27B-1.0-IQ2-mix.gguf'
+0.00.037.632 I srv    load_model: loading model 'models/underdog-saluki-27b/Underdog-Saluki-27B-1.0-IQ2-mix.gguf'
 0.07.380.170 I cmn          init: llama threadpool init, n_threads = 12
 0.07.531.524 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 262144, kv_unified = 'false'
 0.07.534.898 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
 0.07.534.932 I srv  llama_server: model loaded
 0.07.534.936 I srv  llama_server: listening on http://127.0.0.1:8099
-0.08.439.738 E llama_state_seq_load_file: error loading sequence state file: failed to open ~/store/llm-cache/slots/split-sweep-Underdog-Saluki-27B-1.0--250000.bin: No such file or directory
+0.08.439.738 E llama_state_seq_load_file: error loading sequence state file: failed to open slots/split-sweep-Underdog-Saluki-27B-1.0--250000.bin: No such file or directory
 0.08.439.908 E srv    send_error: task id = 0, error: Unable to restore slot: No available space in KV cache or invalid slot save file
 0.08.439.920 W srv          stop: cancel task, id_task = 0
 0.09.482.913 I slot get_availabl: id  0 | task -1 | selected slot by LRU, n_tokens = 0, t_last = -1

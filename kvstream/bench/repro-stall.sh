@@ -8,9 +8,9 @@
 N=$(cd "$(dirname "$0")" && pwd); R=$(cd "$N/../.." && pwd)
 D=${SALUKI_DIR:?set SALUKI_DIR}
 say() { echo "[$(date +%F\ %T)] $*"; }
-vram() { echo $(( $(cat /sys/class/drm/card1/device/mem_info_vram_used) / 1048576 )); }
+vram() { echo $(( $(cat /sys/class/drm/${DRM_CARD:-card1}/device/mem_info_vram_used) / 1048576 )); }
 export MODEL=$D/Underdog-Saluki-27B-1.0-IQ2-mix.gguf CTV=q8_0 POOL_MIB=2420 SPEC="--spec-type none" LLAMA_KV_STREAM_TIMEOUT=${TIMEOUT:-900}
-systemctl --user stop llama-server.service llama-proxy.service llama-long.service 2>/dev/null
+if [ -n "$GPU_FREE_CMD" ]; then eval "$GPU_FREE_CMD"; fi  # optional: stop whatever else holds the GPU
 for a in $(seq 1 ${ATTEMPTS:-3}); do
   [ "$(vram)" -gt 4000 ] && { say "GPU memory in use ($(vram) MiB), not starting"; exit 1; }
   systemd-run --user --scope -q --unit=kvs-repro "$R/kvstream/scripts/serve-long.sh" 262144 8099 -lv 4 > "$N/server-repro-$a.log" 2>&1 </dev/null &
@@ -24,5 +24,5 @@ for a in $(seq 1 ${ATTEMPTS:-3}); do
   journalctl -k --since "-20 min" --no-pager 2>/dev/null | grep -iE 'sdma|page fault|ring .*timeout|gpu reset' | head -5
   [ "$stalled" -gt 0 ] && { say "stalled on attempt $a, stopping"; break; }
 done
-systemctl --user start llama-proxy.socket && say "router socket started again"
+if [ -n "$GPU_RESTORE_CMD" ]; then eval "$GPU_RESTORE_CMD"; fi  # optional: start it again
 say "REPRO DONE"

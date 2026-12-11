@@ -6,10 +6,10 @@ N=$(cd "$(dirname "$0")" && pwd); R=$(cd "$N/../.." && pwd); LS=$R/build-hip/bin
 M=${MODEL:?set MODEL=path/to/Qwen3.8-27B.gguf (the runs here used the IQ3_S quantisation)}
 TPLA=(); [ -n "$TEMPLATE" ] && TPLA=(--chat-template-file "$TEMPLATE")
 say() { echo "[$(date +%F\ %T)] $*"; }
-vram() { echo $(( $(cat /sys/class/drm/card1/device/mem_info_vram_used) / 1048576 )); }
+vram() { echo $(( $(cat /sys/class/drm/${DRM_CARD:-card1}/device/mem_info_vram_used) / 1048576 )); }
 export ROCR_VISIBLE_DEVICES=0 GPU_MAX_HW_QUEUES=2 DEBUG_HIP_FORCE_ASYNC_QUEUE=1 DEBUG_HIP_FORCE_GRAPH_QUEUES=1
 
-systemctl --user stop llama-server.service llama-proxy.service 2>/dev/null; sleep 3
+if [ -n "$GPU_FREE_CMD" ]; then eval "$GPU_FREE_CMD"; sleep 3; fi  # optional: stop whatever else holds the GPU
 [ "$(vram)" -gt 4000 ] && { say "GPU memory in use ($(vram) MiB), not starting"; exit 1; }
 
 run() {  # name ctx extra-args... -- depths...

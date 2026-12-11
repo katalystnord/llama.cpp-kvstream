@@ -1,16 +1,16 @@
 0.00.046.918 I srv  llama_server: initializing ...
 0.00.046.927 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
 0.00.047.191 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
-0.00.049.031 I srv    load_model: loading model '~/models/ollama/blobs/sha256-d847e2c1e4aa276e4b7b8e9ad7628050e61e165d49ab995407bc36677a6f3864'
+0.00.049.031 I srv    load_model: loading model 'models/sha256-d847e2c1e4aa276e4b7b8e9ad7628050e61e165d49ab995407bc36677a6f3864'
 0.31.032.539 I cmn          init: llama threadpool init, n_threads = 12
-0.31.131.313 I common_speculative_init_result: creating MTP draft context against the target model '~/models/ollama/blobs/sha256-d847e2c1e4aa276e4b7b8e9ad7628050e61e165d49ab995407bc36677a6f3864'
+0.31.131.313 I common_speculative_init_result: creating MTP draft context against the target model 'models/sha256-d847e2c1e4aa276e4b7b8e9ad7628050e61e165d49ab995407bc36677a6f3864'
 0.31.163.820 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 262144, kv_unified = 'false'
 0.31.240.696 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
 0.31.240.743 I srv  llama_server: model loaded
 0.31.240.748 I srv  llama_server: listening on http://127.0.0.1:8099
-1.19.957.643 I slot load_slot_ch: id  0 | task -1 | restored 2 context checkpoint(s) from '~/store/llm-cache/slots/split-sweep-sha256-d847e2c1e4aa276e4-250000.bin'
+1.19.957.643 I slot load_slot_ch: id  0 | task -1 | restored 2 context checkpoint(s) from 'slots/split-sweep-sha256-d847e2c1e4aa276e4-250000.bin'
 1.23.694.039 I slot load_slot_ch: id  0 | task -1 | restored the draft context state (525.148 MiB)
-1.26.711.051 I slot load_slot_dr: id  0 | task -1 | restored the draft state (525.148 MiB) from '~/store/llm-cache/slots/split-sweep-sha256-d847e2c1e4aa276e4-250000.bin'
+1.26.711.051 I slot load_slot_dr: id  0 | task -1 | restored the draft state (525.148 MiB) from 'slots/split-sweep-sha256-d847e2c1e4aa276e4-250000.bin'
 1.27.901.078 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.999
 1.27.901.239 I slot launch_slot_: id  0 | task 1 | processing task, is_child = 0
 1.35.869.205 I slot print_timing: id  0 | task 1 | n_gen =    103, tg =  14.02 t/s, tg_3s =  14.15 t/s

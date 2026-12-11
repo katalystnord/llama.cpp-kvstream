@@ -4,11 +4,11 @@
 # prompt read at 497 t/s, answers at 25 t/s, code word recalled.
 # --kv-stream takes a q8_0 K cache and a q8_0 (default here, for coding quality) or q4_0 V cache (CTV=q4_0: faster),
 # and only models with head size 256 and 6 query heads per KV head (the paged kernels' shape; see pd_shapes_ok).
-# Other models through the environment (the Pi context lever writes these to ~/.config/llama-long.env):
+# Options through the environment:
 #   MODEL=gguf (required)  MMPROJ=vision projector (optional)  TEMPLATE=chat template file (optional; default: the
 #   model's own)  SPEC="drafting args"
 #   POOL_MIB=GPU memory for cache pages while writing (default 2420; more for models with smaller weights)
-#   BUDGET=thinking budget in tokens (default 2000, as on the router; a request can still set its own)
+#   BUDGET=thinking budget in tokens (default 2000; a request can still set its own)
 # Usage: MODEL=model.gguf kvstream/scripts/serve-long.sh [ctx] [port] [extra llama-server args...]   (defaults 204800
 # and 8090). Expects the HIP build in build-hip/ (kvstream/scripts/build-rocm.sh).
 R=$(cd "$(dirname "$0")/../.." && pwd)

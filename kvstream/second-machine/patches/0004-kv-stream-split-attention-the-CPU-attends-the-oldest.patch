@@ -1,4 +1,4 @@
-From 6a5d93a3b09a57bfa6d0a798d0771f654582fdc1 Mon Sep 17 00:00:00 2001
+From 40286d33dd6cc2d3cbba6fb7519cbf4f5f2aaa8d Mon Sep 17 00:00:00 2001
 From: David <david@katalystnord.com>
 Date: Thu, 29 Oct 2026 18:59:44 +0100
 Subject: [PATCH 4/6] kv-stream: split attention, the CPU attends the oldest
@@ -17,7 +17,7 @@ LLAMA_KV_SPLIT_THREADS (default two thirds of the hardware threads),
 LLAMA_KV_SPLIT_DEBUG (timings every 32 steps), LLAMA_KV_SPLIT_VERIFY (compares
 every decode layer with CPU attention over the whole context).
 
-Qwen3.5 4B at 130K on brick (q8_0 K, q4_0 V): 8.66 -> 10.15 t/s at 0.5 with 6
+Qwen3.5 4B at 130K on a GTX 1650 Max-Q (q8_0 K, q4_0 V): 8.66 -> 10.15 t/s at 0.5 with 6
 threads; 0.7 is slower than no split. Verify at 130K: mean |diff| 5.22e-5 with the
 split against 5.36e-5 without.
 

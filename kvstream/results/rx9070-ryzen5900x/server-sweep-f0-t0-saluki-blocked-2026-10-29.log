@@ -1,13 +1,13 @@
 0.00.035.678 I srv  llama_server: initializing ...
 0.00.035.693 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
 0.00.035.989 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
-0.00.037.856 I srv    load_model: loading model '~/models/gguf/underdog-saluki-27b/Underdog-Saluki-27B-1.0-IQ2-mix.gguf'
+0.00.037.856 I srv    load_model: loading model 'models/underdog-saluki-27b/Underdog-Saluki-27B-1.0-IQ2-mix.gguf'
 0.06.382.525 I cmn          init: llama threadpool init, n_threads = 12
 0.06.525.287 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 163840, kv_unified = 'false'
 0.06.528.671 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
 0.06.528.707 I srv  llama_server: model loaded
 0.06.528.711 I srv  llama_server: listening on http://127.0.0.1:8099
-0.10.134.730 I slot load_slot_ch: id  0 | task -1 | restored 2 context checkpoint(s) from '~/store/llm-cache/slots/split-sweep-Underdog-Saluki-27B-1.0--150000.bin'
+0.10.134.730 I slot load_slot_ch: id  0 | task -1 | restored 2 context checkpoint(s) from 'slots/split-sweep-Underdog-Saluki-27B-1.0--150000.bin'
 0.10.799.785 I slot get_availabl: id  0 | task -1 | selected slot by LCP similarity, f_sim_best = 1.000 (> 0.100 thold), f_keep = 0.999
 0.10.799.894 I slot launch_slot_: id  0 | task 1 | processing task, is_child = 0
 0.22.331.697 I slot print_timing: id  0 | task 1 | n_gen =    100, tg =   8.82 t/s, tg_3s =   8.91 t/s

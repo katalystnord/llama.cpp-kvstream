@@ -1,9 +1,9 @@
 0.00.039.448 I srv  llama_server: initializing ...
 0.00.039.458 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
 0.00.039.748 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
-0.00.041.634 I srv    load_model: loading model '~/models/ollama/blobs/sha256-d847e2c1e4aa276e4b7b8e9ad7628050e61e165d49ab995407bc36677a6f3864'
+0.00.041.634 I srv    load_model: loading model 'models/sha256-d847e2c1e4aa276e4b7b8e9ad7628050e61e165d49ab995407bc36677a6f3864'
 0.49.694.600 I cmn          init: llama threadpool init, n_threads = 12
-0.49.800.304 I common_speculative_init_result: creating MTP draft context against the target model '~/models/ollama/blobs/sha256-d847e2c1e4aa276e4b7b8e9ad7628050e61e165d49ab995407bc36677a6f3864'
+0.49.800.304 I common_speculative_init_result: creating MTP draft context against the target model 'models/sha256-d847e2c1e4aa276e4b7b8e9ad7628050e61e165d49ab995407bc36677a6f3864'
 0.49.843.105 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 163840, kv_unified = 'false'
 0.49.955.466 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
 0.49.955.884 I srv  llama_server: model loaded
@@ -80,6 +80,6 @@
 5.34.280.073 I slot print_timing: id  0 | task 0 |   graph reallocs =        218    /     0        (same size) / (changed size)
 5.34.280.076 I slot print_timing: id  0 | task 0 | draft acceptance = 0.49235 (  193 accepted /   392 generated), mean len =  2.97
 5.34.282.883 I slot      release: id  0 | task 0 | stop processing: n_tokens = 125370, truncated = 0
-6.10.429.905 I slot save_slot_ch: id  0 | task -1 | appended 2 context checkpoint(s) (562.283 MiB) to '~/store/llm-cache/slots/split-sweep-sha256-d847e2c1e4aa276e4-125000.bin'
-6.11.710.918 I slot save_slot_dr: id  0 | task -1 | appended the draft state (263.031 MiB) to '~/store/llm-cache/slots/split-sweep-sha256-d847e2c1e4aa276e4-125000.bin'
+6.10.429.905 I slot save_slot_ch: id  0 | task -1 | appended 2 context checkpoint(s) (562.283 MiB) to 'slots/split-sweep-sha256-d847e2c1e4aa276e4-125000.bin'
+6.11.710.918 I slot save_slot_dr: id  0 | task -1 | appended the draft state (263.031 MiB) to 'slots/split-sweep-sha256-d847e2c1e4aa276e4-125000.bin'
 6.11.786.341 I srv    operator(): operator(): cleaning up before exit...

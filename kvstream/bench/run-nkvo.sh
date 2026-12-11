@@ -5,7 +5,7 @@
 N=$(cd "$(dirname "$0")" && pwd); R=$(cd "$N/../.." && pwd)
 D=${SALUKI_DIR:?set SALUKI_DIR to the folder holding Underdog-Saluki-27B-1.0-IQ2-mix.gguf and its mmproj}
 say() { echo "[$(date +%F\ %T)] $*"; }
-vram() { echo $(( $(cat /sys/class/drm/card1/device/mem_info_vram_used) / 1048576 )); }
+vram() { echo $(( $(cat /sys/class/drm/${DRM_CARD:-card1}/device/mem_info_vram_used) / 1048576 )); }
 # wait for other GPU tests to finish: the script given as WAIT_PID first (its servers come and go), then any test server
 while [ -n "$WAIT_PID" ] && kill -0 "$WAIT_PID" 2>/dev/null; do sleep 10; done
 while systemctl --user list-units --state=active --no-legend 'moe-*.scope' 'kvs-*.scope' | grep -q .; do sleep 20; done

@@ -1,14 +1,14 @@
 [2026-10-29 18:11:45] plain: server did not start
-0.01.100.236 E cmn  common_init_: failed to create context with model '~/code/kv-stream-brick/models/Qwen3.5-4B-Q4_K_M.gguf'
-0.01.100.238 E srv    load_model: failed to create_context with model '~/code/kv-stream-brick/models/Qwen3.5-4B-Q4_K_M.gguf'
+0.01.100.236 E cmn  common_init_: failed to create context with model 'models/Qwen3.5-4B-Q4_K_M.gguf'
+0.01.100.238 E srv    load_model: failed to create_context with model 'models/Qwen3.5-4B-Q4_K_M.gguf'
 0.01.100.918 E srv  llama_server: exiting due to model loading error
 [2026-10-29 18:11:47] plain up: 18:11:45,4,21.18,1875,47,0x0000000000000000,108,3545
 Traceback (most recent call last):
-  File "~/code/kv-stream-brick/probe/longctx.py", line 44, in <module>
+  File "<repo>/kvstream/bench/longctx.py", line 44, in <module>
     d = post('/v1/chat/completions', {'model': 'x', 'temperature': 0, 'max_tokens': 400,
                                       'chat_template_kwargs': {'enable_thinking': False},
                                       'messages': [{'role': 'user', 'content': body + QUESTION}]})
-  File "~/code/kv-stream-brick/probe/longctx.py", line 17, in post
+  File "<repo>/kvstream/bench/longctx.py", line 17, in post
     return json.load(urllib.request.urlopen(req, timeout=timeout))
                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
@@ -73,10 +73,10 @@ ConnectionRefusedError: [Errno 111] Connection refused
 During handling of the above exception, another exception occurred:
 
 Traceback (most recent call last):
-  File "~/code/kv-stream-brick/probe/longctx.py", line 36, in <module>
+  File "<repo>/kvstream/bench/longctx.py", line 36, in <module>
     toks = post('/tokenize', {'content': body})['tokens']
            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "~/code/kv-stream-brick/probe/longctx.py", line 17, in post
+  File "<repo>/kvstream/bench/longctx.py", line 17, in post
     return json.load(urllib.request.urlopen(req, timeout=timeout))
                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
@@ -133,10 +133,10 @@ ConnectionRefusedError: [Errno 111] Connection refused
 During handling of the above exception, another exception occurred:
 
 Traceback (most recent call last):
-  File "~/code/kv-stream-brick/probe/longctx.py", line 36, in <module>
+  File "<repo>/kvstream/bench/longctx.py", line 36, in <module>
     toks = post('/tokenize', {'content': body})['tokens']
            ~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
-  File "~/code/kv-stream-brick/probe/longctx.py", line 17, in post
+  File "<repo>/kvstream/bench/longctx.py", line 17, in post
     return json.load(urllib.request.urlopen(req, timeout=timeout))
                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen
@@ -178,11 +178,11 @@ urllib.error.URLError: <urlopen error [Errno 111] Connection refused>
 {"label": "split-noop@125000", "prompt_tokens": 125068, "wall_s": 15.3, "prefill_tps": 8.0, "decode_tps": 11.0, "draft": "None/None", "needle_found": true}
 [2026-10-29 19:08:07] spill2 up: 19:08:06,3712,32.29,1845,65,0x0000000000000000,1047,8219
 Traceback (most recent call last):
-  File "~/code/kv-stream-brick/probe/longctx.py", line 44, in <module>
+  File "<repo>/kvstream/bench/longctx.py", line 44, in <module>
     d = post('/v1/chat/completions', {'model': 'x', 'temperature': 0, 'max_tokens': 400,
                                       'chat_template_kwargs': {'enable_thinking': False},
                                       'messages': [{'role': 'user', 'content': body + QUESTION}]})
-  File "~/code/kv-stream-brick/probe/longctx.py", line 17, in post
+  File "<repo>/kvstream/bench/longctx.py", line 17, in post
     return json.load(urllib.request.urlopen(req, timeout=timeout))
                      ~~~~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^
   File "/usr/lib/python3.14/urllib/request.py", line 187, in urlopen

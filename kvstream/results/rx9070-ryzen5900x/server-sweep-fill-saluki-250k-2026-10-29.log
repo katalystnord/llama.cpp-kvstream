@@ -1,7 +1,7 @@
 0.00.035.917 I srv  llama_server: initializing ...
 0.00.035.929 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
 0.00.036.228 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
-0.00.038.241 I srv    load_model: loading model '~/models/gguf/underdog-saluki-27b/Underdog-Saluki-27B-1.0-IQ2-mix.gguf'
+0.00.038.241 I srv    load_model: loading model 'models/underdog-saluki-27b/Underdog-Saluki-27B-1.0-IQ2-mix.gguf'
 0.26.542.538 I cmn          init: llama threadpool init, n_threads = 12
 0.26.681.643 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 262144, kv_unified = 'false'
 0.26.684.975 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
@@ -89,7 +89,7 @@
 7.27.171.709 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens = 161792, progress = 0.65, t = 418.97 s / 386.16 tokens per second
 7.34.646.809 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens = 163840, progress = 0.66, t = 426.45 s / 384.20 tokens per second
 7.42.189.877 I slot print_timing: id  0 | task 0 | prompt processing, n_tokens = 165888, progress = 0.66, t = 433.99 s / 382.24 tokens per second
-8.12.225.861 E ~/code/katalystnord/llama.cpp-kvstream/src/llama-kv-stream.cpp:511: KV streaming stalled
+8.12.225.861 E <repo>/src/llama-kv-stream.cpp:511: KV streaming stalled
 wait_for: stalled for 30.0 s waiting for copies to land (layer 9, tag 298)
 8.12.225.866 E log_state: tag 299, jobs 299 queued / 297 done, layer copies 4763 queued / 4761 published
 8.12.225.867 E log_state:   layer  0: ready 298 consumed 298
@@ -108,7 +108,7 @@ wait_for: stalled for 30.0 s waiting for copies to land (layer 9, tag 298)
 8.12.225.871 E log_state:   layer 13: ready 297 consumed 297
 8.12.225.872 E log_state:   layer 14: ready 297 consumed 297
 8.12.225.872 E log_state:   layer 15: ready 297 consumed 297
-~/code/katalystnord/llama.cpp-kvstream/src/llama-kv-stream.cpp:511: KV streaming stalled
+<repo>/src/llama-kv-stream.cpp:511: KV streaming stalled
 8.12.342.431 E wait_for: stalled for 30.0 s waiting for the attention to release a slot (layer 9, tag 298)
 8.12.342.433 E log_state: tag 299, jobs 299 queued / 297 done, layer copies 4763 queued / 4761 published
 8.12.342.435 E log_state:   layer  0: ready 298 consumed 298
@@ -169,17 +169,17 @@ Using host libthread_db library "/usr/lib/x86_64-linux-gnu/libthread_db.so.1".
 #5  0x000071854004f9e9 in ?? () from /usr/lib/x86_64-linux-gnu/libamdhip64.so.7
 #6  0x000071853ff521cb in ?? () from /usr/lib/x86_64-linux-gnu/libamdhip64.so.7
 #7  0x000071853ff55158 in ?? () from /usr/lib/x86_64-linux-gnu/libamdhip64.so.7
-#8  0x000071854bda7c35 in ggml_backend_cuda_synchronize(ggml_backend*) () from ~/code/katalystnord/llama.cpp-kvstream/build-hip/bin/libggml-hip.so.0
-#9  0x0000718552d605de in ggml_backend_sched_alloc_graph () from ~/code/katalystnord/llama.cpp-kvstream/build-hip/bin/libggml-base.so.0
-#10 0x0000718551a3edf4 in llama_context::process_ubatch(llama_ubatch const&, llm_graph_type, llama_memory_context_i*, ggml_status&) () from ~/code/katalystnord/llama.cpp-kvstream/build-hip/bin/libllama.so.0
-#11 0x0000718551a49819 in llama_context::decode(llama_batch_ext const&) () from ~/code/katalystnord/llama.cpp-kvstream/build-hip/bin/libllama.so.0
-#12 0x0000718552fa4b42 in std::_Function_handler<void (), server_context_impl::decode(int&, int)::{lambda()#1}>::_M_invoke(std::_Any_data const&) () from ~/code/katalystnord/llama.cpp-kvstream/build-hip/bin/libllama-server-impl.so
-#13 0x0000718552f4d139 in server_queue::yield_to_queue(std::function<void ()>&&) () from ~/code/katalystnord/llama.cpp-kvstream/build-hip/bin/libllama-server-impl.so
-#14 0x0000718552fb5a18 in server_context_impl::decode(int&, int) () from ~/code/katalystnord/llama.cpp-kvstream/build-hip/bin/libllama-server-impl.so
-#15 0x0000718552fb74a6 in server_context_impl::update_slots() () from ~/code/katalystnord/llama.cpp-kvstream/build-hip/bin/libllama-server-impl.so
-#16 0x0000718552f4dcf8 in server_queue::start_loop(long) () from ~/code/katalystnord/llama.cpp-kvstream/build-hip/bin/libllama-server-impl.so
-#17 0x0000718552eeccaf in llama_server(common_params&, int, char**, server_child&) () from ~/code/katalystnord/llama.cpp-kvstream/build-hip/bin/libllama-server-impl.so
-#18 0x0000718552eeed14 in llama_server(int, char**) () from ~/code/katalystnord/llama.cpp-kvstream/build-hip/bin/libllama-server-impl.so
+#8  0x000071854bda7c35 in ggml_backend_cuda_synchronize(ggml_backend*) () from <repo>/build-hip/bin/libggml-hip.so.0
+#9  0x0000718552d605de in ggml_backend_sched_alloc_graph () from <repo>/build-hip/bin/libggml-base.so.0
+#10 0x0000718551a3edf4 in llama_context::process_ubatch(llama_ubatch const&, llm_graph_type, llama_memory_context_i*, ggml_status&) () from <repo>/build-hip/bin/libllama.so.0
+#11 0x0000718551a49819 in llama_context::decode(llama_batch_ext const&) () from <repo>/build-hip/bin/libllama.so.0
+#12 0x0000718552fa4b42 in std::_Function_handler<void (), server_context_impl::decode(int&, int)::{lambda()#1}>::_M_invoke(std::_Any_data const&) () from <repo>/build-hip/bin/libllama-server-impl.so
+#13 0x0000718552f4d139 in server_queue::yield_to_queue(std::function<void ()>&&) () from <repo>/build-hip/bin/libllama-server-impl.so
+#14 0x0000718552fb5a18 in server_context_impl::decode(int&, int) () from <repo>/build-hip/bin/libllama-server-impl.so
+#15 0x0000718552fb74a6 in server_context_impl::update_slots() () from <repo>/build-hip/bin/libllama-server-impl.so
+#16 0x0000718552f4dcf8 in server_queue::start_loop(long) () from <repo>/build-hip/bin/libllama-server-impl.so
+#17 0x0000718552eeccaf in llama_server(common_params&, int, char**, server_child&) () from <repo>/build-hip/bin/libllama-server-impl.so
+#18 0x0000718552eeed14 in llama_server(int, char**) () from <repo>/build-hip/bin/libllama-server-impl.so
 #19 0x000071855262a601 in __libc_start_call_main (main=main@entry=0x5b515e4c22f0 <main>, argc=argc@entry=37, argv=argv@entry=0x7ffddaad9f78) at ../sysdeps/nptl/libc_start_call_main.h:59
 ⚠️ warning: 59	../sysdeps/nptl/libc_start_call_main.h: No such file or directory
 #20 0x000071855262a718 in __libc_start_main_impl (main=0x5b515e4c22f0 <main>, argc=37, argv=0x7ffddaad9f78, init=<optimized out>, fini=<optimized out>, rtld_fini=<optimized out>, stack_end=0x7ffddaad9f68) at ../csu/libc-start.c:360

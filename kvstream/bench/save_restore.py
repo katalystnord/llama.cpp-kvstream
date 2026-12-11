@@ -10,10 +10,10 @@ import glob, json, os, sys, time, urllib.request
 PORT, TARGET, FNAME = int(sys.argv[1]), int(sys.argv[2]), sys.argv[3]
 RESTORE = '--restore' in sys.argv
 URL = 'http://127.0.0.1:%d' % PORT
-NEEDLE = 'Note for the reader: the code word for the beast test is MARMALADE-7.'
+NEEDLE = 'Note for the reader: the code word for the long-context test is MARMALADE-7.'
 SUFFIX_END = '<|im_end|>\n<|im_start|>assistant\n<think>\n\n</think>\n\n'  # thinking off, as the chat template does
 Q1 = '\n\nIn about 80 words, what does the file llama-context.cpp above do?'
-Q2 = '\n\nWhat is the code word for the beast test, exactly as written above? Then name three files from the text above.'
+Q2 = '\n\nWhat is the code word for the long-context test, exactly as written above? Then name three files from the text above.'
 
 
 def post(path, body, timeout=3600):

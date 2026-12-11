@@ -1,9 +1,9 @@
 0.00.056.506 I srv  llama_server: initializing ...
 0.00.056.518 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
 0.00.056.790 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
-0.00.058.658 I srv    load_model: loading model '~/models/ollama/blobs/sha256-d847e2c1e4aa276e4b7b8e9ad7628050e61e165d49ab995407bc36677a6f3864'
+0.00.058.658 I srv    load_model: loading model 'models/sha256-d847e2c1e4aa276e4b7b8e9ad7628050e61e165d49ab995407bc36677a6f3864'
 0.07.846.020 I cmn          init: llama threadpool init, n_threads = 12
-0.07.941.104 I common_speculative_init_result: creating MTP draft context against the target model '~/models/ollama/blobs/sha256-d847e2c1e4aa276e4b7b8e9ad7628050e61e165d49ab995407bc36677a6f3864'
+0.07.941.104 I common_speculative_init_result: creating MTP draft context against the target model 'models/sha256-d847e2c1e4aa276e4b7b8e9ad7628050e61e165d49ab995407bc36677a6f3864'
 0.07.975.324 I srv    load_model: initializing, n_slots = 1, n_ctx_slot = 204800, kv_unified = 'false'
 0.08.038.093 W srv          init: chat template supports preserving reasoning, it is enabled by default (may use more tokens, disable via --no-reasoning-preserve)
 0.08.038.131 I srv  llama_server: model loaded
@@ -77,8 +77,8 @@
 3.41.410.555 I slot print_timing: id  0 | task 0 |    graphs reused =          0
 3.41.410.556 I slot print_timing: id  0 | task 0 |   graph reallocs =        210    /     0        (same size) / (changed size)
 3.41.413.165 I slot      release: id  0 | task 0 | stop processing: n_tokens = 125023, truncated = 0
-4.05.870.760 I slot save_slot_ch: id  0 | task -1 | appended 2 context checkpoint(s) (500.515 MiB) to '~/store/llm-cache/slots/doc-125000.bin'
-4.06.773.477 I slot save_slot_dr: id  0 | task -1 | appended the draft state (201.262 MiB) to '~/store/llm-cache/slots/doc-125000.bin'
+4.05.870.760 I slot save_slot_ch: id  0 | task -1 | appended 2 context checkpoint(s) (500.515 MiB) to 'slots/doc-125000.bin'
+4.06.773.477 I slot save_slot_dr: id  0 | task -1 | appended the draft state (201.262 MiB) to 'slots/doc-125000.bin'
 4.06.988.273 I slot get_availabl: id  0 | task -1 | selected slot by id (0)
 4.06.988.451 I slot launch_slot_: id  0 | task 65 | processing task, is_child = 0
 4.11.730.478 I slot print_timing: id  0 | task 65 | prompt eval time =    2661.87 ms /    27 tokens (   98.59 ms per token,    10.14 tokens per second)

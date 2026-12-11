@@ -7,8 +7,8 @@ import glob, json, os, sys, time, urllib.request
 PORT, TARGET = int(sys.argv[1]), int(sys.argv[2])
 LABEL = sys.argv[3] if len(sys.argv) > 3 else ''
 URL = 'http://127.0.0.1:%d' % PORT
-NEEDLE = 'Note for the reader: the code word for the beast test is MARMALADE-7.'
-QUESTION = ('\n\nQuestion 1: what is the code word for the beast test, exactly as written above? '
+NEEDLE = 'Note for the reader: the code word for the long-context test is MARMALADE-7.'
+QUESTION = ('\n\nQuestion 1: what is the code word for the long-context test, exactly as written above? '
             'Question 2: in about 150 words, what does the file llama-context.cpp above do? Answer both briefly.')
 
 

@@ -1,7 +1,7 @@
 0.00.083.248 I srv  llama_server: initializing ...
 0.00.083.259 I cmn  common_param: common_params_print_info: verbosity = 3 (adjust with the `-lv N` CLI arg)
 0.00.083.592 W srv  llama_server: security: no API key is set and CORS allows all origins (see https://github.com/ggml-org/llama.cpp/pull/25655)
-0.00.085.945 I srv    load_model: loading model '~/code/kv-stream-brick/models/Qwen3.5-4B-Q4_K_M.gguf'
+0.00.085.945 I srv    load_model: loading model 'models/Qwen3.5-4B-Q4_K_M.gguf'
 0.01.612.023 W memory_phase: phase=prefill parent=939524096 compute=635726080 kv_pool=85413632 writer=280576 attention=218103808 persistent_kv=0 publication_stage=0 unused=0 reclaimed_compute=0 capture=external transition_us=0 arena_gen=1 kv_revision=1 resident_pages=24 ring_slots=8 active_pages=0 streaming=0 last_h2d_bytes=0 last_h2d_calls=0 copy_ms=0.000 elapsed_ms=0.000
 0.01.616.504 I cmn          init: llama threadpool init, n_threads = 6
 0.01.618.518 W KV_reload: bytes=3407872 calls=16 padded_rows=256 drain_us=0 upload_us=416 begin_us=34940682233 end_us=34940682658
@@ -265,6 +265,6 @@
 12.08.712.593 I slot print_timing: id  0 | task 0 |       total time =  726585.87 ms / 64064 tokens
 12.08.712.597 I slot print_timing: id  0 | task 0 |    graphs reused =         63
 12.08.715.436 I slot      release: id  0 | task 0 | stop processing: n_tokens = 64063, truncated = 0
-12.12.060.101 I slot save_slot_ch: id  0 | task -1 | appended 2 context checkpoint(s) (100.501 MiB) to '~/code/kv-stream-brick/slots/fill-131072-896-64000.bin'
+12.12.060.101 I slot save_slot_ch: id  0 | task -1 | appended 2 context checkpoint(s) (100.501 MiB) to 'slots/fill-131072-896-64000.bin'
 12.12.066.754 I srv    operator(): operator(): cleaning up before exit...
 12.12.068.689 W ~llama_context:  CUDA_Host compute buffer size of   0.5549 MiB, does not match expectation of  74.2774 MiB
