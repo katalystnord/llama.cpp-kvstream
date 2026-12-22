@@ -1,0 +1,15 @@
+title: llama.cpp-kvstream
+description: A llama.cpp fork that runs a 27B model at up to 250K tokens of context on a 16 GB AMD Radeon RX 9070 by streaming the KV cache from host RAM, with split CPU/GPU attention. Every number has a log and a script.
+url: "https://katalystnord.github.io"
+baseurl: "/llama.cpp-kvstream"
+plugins:
+  - jekyll-seo-tag
+  - jekyll-sitemap
+defaults:
+  - scope:
+      path: ""
+    values:
+      layout: default
+markdown: kramdown
+kramdown:
+  input: GFM

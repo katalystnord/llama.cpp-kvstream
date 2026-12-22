@@ -1,0 +1,14 @@
+- id: kv-streaming
+  name: KV streaming
+- id: q8-v-cache
+  name: 8-bit V cache
+- id: gpu-pool
+  name: Larger GPU pool
+- id: split-attention
+  name: Split attention
+- id: cpu-attention
+  name: CPU attention kernel
+- id: read-once
+  name: Read once, ask later
+- id: copy-stall
+  name: Copy stall fix
