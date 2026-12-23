@@ -3,7 +3,7 @@
 # drafting with ReplaySSM as in the fork's launcher, q8_0 K and q8_0 V (q4 V made Qwen loop in our coding tests).
 # Each config: start the fork server, run longctx.py at the given depths, record VRAM and RAM, stop. Log: gpu-test.log
 N=$(cd "$(dirname "$0")" && pwd); R=$(cd "$N/../.." && pwd); LS=$R/build-hip/bin/llama-server
-M=${MODEL:?set MODEL=path/to/Qwen3.8-27B.gguf (the runs here used the IQ3_S quantisation)}
+M=${MODEL:?set MODEL=path/to/Qwen3.8-27B.gguf (the runs here used the IQ3_S quantization)}
 TPLA=(); [ -n "$TEMPLATE" ] && TPLA=(--chat-template-file "$TEMPLATE")
 say() { echo "[$(date +%F\ %T)] $*"; }
 vram() { echo $(( $(cat /sys/class/drm/${DRM_CARD:-card1}/device/mem_info_vram_used) / 1048576 )); }

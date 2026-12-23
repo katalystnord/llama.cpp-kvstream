@@ -3,7 +3,7 @@
 Steps: read a long document (prompt ends exactly at the document's end, so the hybrid model's recurrent state is at
 that point), save slot 0 to a file, ask question 1 (only the question should be read), then the caller restarts the
 server and runs this again with --restore: load the file, ask question 2. Prompts are token lists, so the document's
-tokens are identical in every request (text joined at the boundary could tokenise differently).
+tokens are identical in every request (text joined at the boundary could tokenize differently).
 Usage: save_restore.py <port> <target_tokens> <filename> [--restore]"""
 import glob, json, os, sys, time, urllib.request
 
@@ -26,9 +26,12 @@ def tok(text):
 
 
 def document():
-    src = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
+    # a llama.cpp source tree (LLAMA_SRC, or the tree this script lies in)
+    src = os.environ.get('LLAMA_SRC') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
     files = sorted(glob.glob(src + '/src/*.cpp') + glob.glob(src + '/common/*.cpp') + glob.glob(src + '/tools/server/*.cpp'))
     first = [f for f in files if f.endswith('src/llama-context.cpp')]
+    if not first:
+        sys.exit('no llama.cpp source files in %s: set LLAMA_SRC to a llama.cpp checkout' % src)
     parts, total = [], 0
     for f in first + [f for f in files if f not in first]:
         t = '\n// ===== file %s =====\n' % os.path.relpath(f, src) + open(f, errors='replace').read()

@@ -8,7 +8,7 @@ description: "A llama.cpp fork that keeps the KV cache in host RAM and streams t
 <div>
   <span class="hero-tag">llama.cpp · KV streaming · ROCm/HIP · CUDA</span>
   <h1>Long context on a consumer GPU</h1>
-  <p>A llama.cpp fork that keeps the KV cache in host RAM and streams the pages each step needs to the GPU. At depth the CPU attends over part of the cache in parallel with the GPU, and the two parts merge exactly. Every number has a log and a script in the repository.</p>
+  <p>A llama.cpp fork that keeps the KV cache in host RAM and streams the pages each step needs to the GPU. At depth the CPU attends over part of the cache in parallel with the GPU, and the two parts merge exactly. The logs and scripts behind the results are in the repository.</p>
   <div class="hero-actions">
     <a class="btn btn-primary" href="#ideas-and-results-by-system">Ideas and results</a>
     <a class="btn" href="./systems.html">Tested systems</a>
@@ -18,7 +18,7 @@ description: "A llama.cpp fork that keeps the KV cache in host RAM and streams t
 </div>
 <div class="hero-stats">
   <div class="hero-stat"><b>250K</b><span>tokens of context for a 27B model on a 16 GB RX 9070; plain llama.cpp stops at 48K</span></div>
-  <div class="hero-stat"><b>+27%</b><span>writing speed at 150K with split attention, exact merge; +19% on a GTX 1650 laptop</span></div>
+  <div class="hero-stat"><b>+27%</b><span>writing speed at 150K with split attention at a fixed share, exact merge; +19% on a GTX 1650 laptop with the share found automatically</span></div>
   <div class="hero-stat"><b>4.6 s</b><span>to ask again about a 125K-token document after a restart, instead of 212 s to read it</span></div>
 </div>
 </div>
@@ -47,7 +47,7 @@ Qwen3.8 27B (3-bit), 8-bit cache, MTP drafting, on the RX 9070 desktop. Plain ll
   <img src="./assets/figures/split-dark.svg" alt="Saluki 27B at 150K: 8.9 tokens per second without the split, 11.3 with 30% of the streamed pages on the CPU, 11.7 with 40%; if the CPU part took no time, 12.6 at 30% and 16.3 at 50%">
 </figure>
 
-**[Split attention](./ideas/split-attention.html):** the CPU attends over the oldest pages in place while the GPU attends over the rest. +27% at 150K on the RX 9070, +19% at 125K on the GTX 1650.
+**[Split attention](./ideas/split-attention.html):** the CPU attends over the oldest pages in place while the GPU attends over the rest. +27% at 150K on the RX 9070 with a fixed share (+24% with the automatic one), +19% at 125K on the GTX 1650.
 
 </div>
 <div markdown="1">
@@ -77,8 +77,8 @@ On NVIDIA, the ideas run in RaymondHuang's CUDA streaming fork with six patches 
 ## What it does not do
 
 - Only models whose attention has head size 256 and 6 query heads per KV head stream (Qwen3.8 27B and models built on it). Other shapes need kernel variants that do not exist yet.
-- This fork's GPU code is HIP, tested on Linux with ROCm (7.1, 7.2 and 10.2) and RDNA 4 GPUs.
-- Based on llama.cpp from 2026-10-21, not rebased onto current upstream.
+- The AMD version is HIP, tested on Linux with ROCm (7.1, 7.2 and 10.2) and RDNA 4 GPUs.
+- The results were measured on versions from December, based on llama.cpp from 2026-10-21 (AMD). The current versions follow their upstreams and have not been measured yet.
 
 ## Where this comes from
 

@@ -21,9 +21,12 @@ def ntok(text):
     return len(post('/tokenize', {'content': text})['tokens'])
 
 
-src = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))  # repo root
+# the text of the prompt: a llama.cpp source tree (LLAMA_SRC, or the tree this script lies in)
+src = os.environ.get('LLAMA_SRC') or os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
 files = sorted(glob.glob(src + '/src/*.cpp') + glob.glob(src + '/common/*.cpp') + glob.glob(src + '/tools/server/*.cpp'))
 first = [f for f in files if f.endswith('src/llama-context.cpp')]
+if not first:
+    sys.exit('no llama.cpp source files in %s: set LLAMA_SRC to a llama.cpp checkout' % src)
 files = first + [f for f in files if f not in first]
 parts, total = [], 0
 for f in files:

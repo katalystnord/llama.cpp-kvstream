@@ -41,7 +41,7 @@ Set `LLAMA_KV_SPLIT` to `auto` or to a fixed share such as `0.3`. It is off when
 3. A CPU worker thread waits for each layer's query, runs ggml's CPU flash attention over its block of pages where they lie in the host store, and raises its flag.
 4. A backend that cannot merge refuses the operation, and the stream then turns the split off with a warning.
 
-`LLAMA_KV_SPLIT_THREADS` sets the number of CPU threads (default 8).
+`LLAMA_KV_SPLIT_THREADS` sets the number of CPU threads (default: two thirds of the hardware threads).
 
 ### Choosing the share: auto
 
@@ -53,13 +53,13 @@ The CPU part runs a decode path written for this: grouped-query, whole rows, blo
 
 ## Results by system
 
-| system | model | context | without split | with split (auto) | ceiling (CPU part skipped) |
+| system | model | context | without split | with split | ceiling (CPU part skipped) |
 | --- | --- | --- | --- | --- | --- |
-| RX 9070 desktop | Saluki 27B, no drafting | 150K | 8.9 t/s | 11.3 t/s at share 0.3 (+27%) | 12.6 t/s at 0.3, 16.3 at 0.5 |
-| RX 9070 desktop | Saluki 27B, no drafting | 250K | 3.9 t/s | 5.3 t/s (+36%) | |
+| RX 9070 desktop | Saluki 27B, no drafting | 150K | 8.9 t/s | 11.3 t/s at a fixed share of 0.3 (+27%); 11.0 t/s with auto (+24%) | 12.6 t/s at 0.3, 16.3 at 0.5 |
+| RX 9070 desktop | Saluki 27B, no drafting | 250K | 3.9 t/s | 5.3 t/s at a fixed share of 0.3 (+36%); the auto run stalled in the copy queue and gave no result | |
 | RX 9070 desktop | Qwen3.8 27B, MTP drafting | 125K | 32.6 to 34.0 t/s | 33.6 t/s (auto stays at no split) | 39.4 t/s at 0.3 |
 | RX 9070 desktop | any, whole cache in the pool | 30K | 33.7 to 33.9 t/s | 33.8 t/s (auto never splits) | |
-| GTX 1650 laptop | Qwen3.5 4B, no drafting | 125K | 7.0 t/s (7.1 restored) | 8.3 t/s (+19%; +25% once settled at 0.3) | 11.0 t/s |
+| GTX 1650 laptop | Qwen3.5 4B, no drafting | 125K | 7.0 t/s (7.1 restored) | 8.3 t/s with auto (+19%; +25% once settled at 0.3) | 11.0 t/s |
 | GTX 1650 laptop | Qwen3.5 4B, no drafting | 64K | 13.9 t/s (14.0 restored) | 13.8 t/s (auto stays off) | 14.3 t/s |
 
 The ceiling is a measurement mode (`LLAMA_KV_SPLIT_NOOP`) that skips the CPU part, so its output is wrong on purpose; it shows how much the split could give with a CPU part that took no time.

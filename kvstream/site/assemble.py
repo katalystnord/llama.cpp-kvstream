@@ -33,7 +33,7 @@ PAGES = {
     "kvstream/ideas/read-once.md": "ideas/read-once",
     "kvstream/ideas/copy-stall.md": "ideas/copy-stall",
 }
-# descriptions for pages whose first paragraph does not summarise them
+# descriptions for pages whose first paragraph does not summarize them
 DESCRIPTIONS = {
     "kvstream/README.md": "Each idea of llama.cpp-kvstream with its headline result on each tested system.",
     "kvstream/systems.md": "The systems the ideas were measured on, the models used on each, and where their logs are.",

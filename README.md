@@ -16,7 +16,7 @@ This repository holds the project page, the results and the scripts behind them.
 up to 2026-12-11 on the versions of that time (AMD: tag `v1-2026-12-11`); new measurements are to follow.
 
 > Scope. These are forks of llama.cpp. They are not a new inference engine and
-> not a serving gateway. Every number has a log in `kvstream/results/` and a script in `kvstream/bench/`. Where
+> not a serving gateway. The numbers in the results tables have their logs in `kvstream/results/` and their scripts in `kvstream/bench/`. Where
 > something does not help, it says so.
 
 Project site: <https://katalystnord.github.io/llama.cpp-kvstream/>
@@ -31,7 +31,7 @@ and how to use it. The headline result per system:
 | [KV streaming](kvstream/ideas/kv-streaming.md): the cache in RAM, pages streamed to the GPU | context 48K &rarr; 250K; at 125K 9 to 10x faster writing than spilling to RAM | context 43K &rarr; 125K; at 64K 2.6 to 4.5x faster writing than spilling to RAM |
 | [8-bit V cache](kvstream/ideas/q8-v-cache.md) in the streaming kernel | long context usable for coding; 8 to 35% slower than 4-bit V | not measured |
 | [A larger GPU pool](kvstream/ideas/gpu-pool.md) for models with small weights | Saluki 27B at 125K: 16.2 &rarr; 30.2 t/s (+86%) | not measured |
-| [Split attention](kvstream/ideas/split-attention.md): CPU and GPU over one cache | Saluki 27B at 150K: 8.9 &rarr; 11.3 t/s (+27%) | Qwen3.5 4B at 125K: 7.0 &rarr; 8.3 t/s (+19%) |
+| [Split attention](kvstream/ideas/split-attention.md): CPU and GPU over one cache | Saluki 27B at 150K: 8.9 &rarr; 11.3 t/s at a fixed share (+27%), 11.0 with auto (+24%) | Qwen3.5 4B at 125K: 7.0 &rarr; 8.3 t/s (+19%) |
 | [CPU attention kernel](kvstream/ideas/cpu-attention.md) for the split | 2 to 2.3x faster on the CPU | ported, not measured on its own |
 | [Read once, ask later](kvstream/ideas/read-once.md): the read document saved to disk | 125K document: 212 s to read, 4.6 s to restore and answer | 125K document: 36 min to read, 28 s to restore and answer |
 | [Copy stall fix](kvstream/ideas/copy-stall.md) | deep reads that stalled 7 of 11 times: 6 of 6 clean | does not apply (a ROCm queue deadlock) |

@@ -13,7 +13,7 @@
 
 | system | CPU | CPU alone, 1 query token | split attention with it |
 | --- | --- | --- | --- |
-| RX 9070 desktop | Ryzen 9 5900X | 2 to 2.3x faster: 27 to 36 GB/s of cache | Saluki 27B at 150K: 10.1 &rarr; 11.3 t/s at share 0.3 |
+| RX 9070 desktop | Ryzen 9 5900X | 2 to 2.3x faster: 27 to 36 GB/s of cache | Saluki 27B at 150K: 8.1 &rarr; 11.3 t/s at share 0.3, 16 threads |
 | GTX 1650 laptop | Core i7-9750H | not measured on its own | part of the [split attention](split-attention.md) result (+19% at 125K) |
 
 ### RX 9070 desktop

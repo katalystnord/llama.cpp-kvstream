@@ -1,6 +1,6 @@
 # An 8-bit V cache in the streaming kernel
 
-The streaming fork's paged decode kernel took a 4-bit (Q4_0) V cache only. A 4-bit V cache halves the data that crosses PCIe, but in coding tests it made Qwen3.8 loop. This repository adds a Q8_0 V variant of the paged decode kernel, so long context can be used for coding.
+The streaming fork's paged decode kernel took a 4-bit (Q4_0) V cache only. A 4-bit V cache cuts the data that crosses PCIe by about a quarter (26,624 instead of 34,816 bytes per token), but in coding tests it made Qwen3.8 loop. This repository adds a Q8_0 V variant of the paged decode kernel, so long context can be used for coding.
 
 ## How it works
 
