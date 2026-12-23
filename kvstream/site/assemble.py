@@ -156,19 +156,6 @@ def main():
         "",
     ]
 
-    # the home page shows the idea-by-system matrix from kvstream/README.md (one source)
-    readme = open("kvstream/README.md", encoding="utf-8").read()
-    start = readme.index("| idea |")
-    end = readme.index("\n\n", start)
-    matrix = rewrite_links(readme[start:end], "kvstream/README.md")
-    index = os.path.join(out, "index.md")
-    with open(index, encoding="utf-8") as f:
-        home = f.read()
-    if "@@MATRIX@@" not in home:
-        sys.exit("index.md: no @@MATRIX@@ placeholder")
-    with open(index, "w", encoding="utf-8") as f:
-        f.write(home.replace("@@MATRIX@@", matrix))
-
     for src, dst in PAGES.items():
         with open(src, encoding="utf-8") as f:
             text = f.read()
