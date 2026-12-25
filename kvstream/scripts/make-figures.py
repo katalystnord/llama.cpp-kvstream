@@ -121,41 +121,7 @@ def split(t, theme):
     save(fig, 'split', theme)
 
 
-def speed_context(t, theme):
-    """writing speed against the tokens in the context; a gap in a line is a change of window size"""
-    d = DATA['speed_context']
-    fig, ax = plt.subplots(figsize=(7.2, 4.2), dpi=100)
-    fig.patch.set_facecolor(t['surface'])
-    ax.set_facecolor(t['surface'])
-    title(ax, t, d['title'], 'tokens per second written, no drafting; 98K window up to 90K, 256K window beyond')
-    for s in ('top', 'right'):
-        ax.spines[s].set_visible(False)
-    for s in ('left', 'bottom'):
-        ax.spines[s].set_color(t['grid'])
-    ax.tick_params(colors=t['text2'], labelsize=9, length=0)
-    ax.grid(True, axis='y', color=t['grid'], linewidth=0.8)
-    ax.set_axisbelow(True)
-    for key, color, marker, dy in (('none', t['s3'], 'D', -17), ('window', t['s2'], 's', -17), ('stream', t['s1'], 'o', 9)):
-        for i, seg in enumerate(d[key]['segments']):
-            xs, ys = [r[0] for r in seg], [r[1] for r in seg]
-            ax.plot(xs, ys, color=color, linewidth=2, marker=marker, markersize=9, zorder=3,
-                    label=d[key]['label'] if i == 0 else None, markeredgecolor=t['surface'], markeredgewidth=2)
-            for x, y in seg:
-                if x >= 90:
-                    ax.annotate(f'{y:.1f}', (x, y), textcoords='offset points', xytext=(0, dy), ha='center',
-                                color=t['text'], fontsize=9)
-    ax.set_xlabel('tokens in the context', color=t['text2'], fontsize=9)
-    ax.set_xlim(0, 256)
-    ax.set_ylim(0, 42)
-    ax.set_xticks([0, 32, 64, 96, 128, 160, 192, 224, 256], ['0', '32K', '64K', '96K', '128K', '160K', '192K', '224K', '256K'])
-    leg = ax.legend(loc='upper right', frameon=False, fontsize=9)
-    for x in leg.get_texts():
-        x.set_color(t['text2'])
-    save(fig, 'speed-context', theme)
-
-
 for theme, t in THEMES.items():
-    speed_context(t, theme)
     context(t, theme)
     bars(t, theme, 'vs_ram', 'vs-ram', 'tokens per second written', lambda v: f'{v:g} t/s')
     split(t, theme)
