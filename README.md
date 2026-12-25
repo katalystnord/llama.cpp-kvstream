@@ -41,11 +41,16 @@ being worked on, so it may change soon.
 ### On an AMD card
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="kvstream/docs/figures/vs-window-dark.svg">
-  <img alt="Qwen3.8 27B writing speed against card memory on the RX 9070. After 64K tokens: kv-stream 21.2, 32.8 and 33.8 tokens per second at 12.2, 12.4 and 12.8 GiB; kv-window 18.1 to 28.7 at 12.0 to 12.8 GiB; no streaming 32.3 at 13.1 GiB. After 90K tokens: kv-stream 13.5, 20.7 and 30.8; kv-window 12.7 to 22.8" src="kvstream/docs/figures/vs-window-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="kvstream/docs/figures/speed-context-dark.svg">
+  <img alt="Qwen3.8 27B writing speed on the RX 9070 as the context fills, in tokens per second. No streaming: 37.0 at 16K tokens, 32.3 at 64K, and it does not go further. kv-stream: 36.1 at 32K, 33.8 at 64K, 30.8 at 90K, 12.4 at 120K, 5.0 at 240K. kv-window: 35.4, 28.7, 22.8, 10.2 and 4.7" src="kvstream/docs/figures/speed-context-light.svg">
 </picture>
 
-Qwen3.8 27B (3-bit), 98K window, paired by the card memory they use. Writing speed in tokens per second:
+Without streaming an 80K window no longer fitted on this card. The lines have a gap where the window changes: up to 90K tokens
+the window is 98K and both use 12.8 GiB of card memory; beyond that it is 256K, which leaves less of the card for the
+cache (kv-stream 12.5 GiB, kv-window 12.9 GiB). So part of the drop there comes from the larger window, not from the
+longer text.
+
+The same model (3-bit) in the 98K window, paired by the card memory they use. Writing speed in tokens per second:
 
 | card memory | setup | 32K read | 64K read | 90K read |
 |---|---|---|---|---|
