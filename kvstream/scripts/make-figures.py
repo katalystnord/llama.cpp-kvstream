@@ -121,7 +121,45 @@ def split(t, theme):
     save(fig, 'split', theme)
 
 
+def vs_window(t, theme):
+    """writing speed against the card memory the server used, one panel per depth, kv-stream and kv-window"""
+    d = DATA['vs_window']
+    fig, axs = plt.subplots(1, 2, figsize=(7.2, 4.0), dpi=100, sharey=True, sharex=True)
+    fig.patch.set_facecolor(t['surface'])
+    title(axs[0], t, d['title'], 'tokens per second written, 98K window, no drafting; higher and further left is better')
+    for ax, col, name in zip(axs, (3, 4), ('after 64K tokens', 'after 90K tokens')):
+        ax.set_facecolor(t['surface'])
+        for s in ('top', 'right'):
+            ax.spines[s].set_visible(False)
+        for s in ('left', 'bottom'):
+            ax.spines[s].set_color(t['grid'])
+        ax.tick_params(colors=t['text2'], labelsize=9, length=0)
+        ax.grid(True, color=t['grid'], linewidth=0.8)
+        ax.set_axisbelow(True)
+        ax.set_title(name, color=t['text'], fontsize=9.5, loc='left')
+        for key, color, marker in (('window', t['s2'], 's'), ('stream', t['s1'], 'o')):
+            rows = d[key]['rows']
+            xs, ys = [r[1] for r in rows], [r[col] for r in rows]
+            ax.plot(xs, ys, color=color, linewidth=2, marker=marker, markersize=9, zorder=3, label=d[key]['label'],
+                    markeredgecolor=t['surface'], markeredgewidth=2, solid_capstyle='round')
+            ax.annotate(f'{ys[-1]:.1f}', (xs[-1], ys[-1]), textcoords='offset points', xytext=(0, 9), ha='center',
+                        color=t['text'], fontsize=9)
+        ax.set_xlabel('card memory of the server, GiB', color=t['text2'], fontsize=9)
+        ax.set_xlim(11.9, 13.3)
+        ax.set_ylim(0, 40)
+    n = d['none']
+    axs[0].plot([n['gib']], [n['tps']], linestyle='none', marker='D', markersize=9, color=t['s3'], zorder=3,
+                markeredgecolor=t['surface'], markeredgewidth=2, label='no streaming, 64K window')
+    axs[0].annotate(f"{n['tps']:.1f}", (n['gib'], n['tps']), textcoords='offset points', xytext=(0, -17), ha='center',
+                    color=t['text'], fontsize=9)
+    leg = axs[0].legend(loc='lower right', frameon=False, fontsize=9)
+    for x in leg.get_texts():
+        x.set_color(t['text2'])
+    save(fig, 'vs-window', theme)
+
+
 for theme, t in THEMES.items():
+    vs_window(t, theme)
     context(t, theme)
     bars(t, theme, 'vs_ram', 'vs-ram', 'tokens per second written', lambda v: f'{v:g} t/s')
     split(t, theme)

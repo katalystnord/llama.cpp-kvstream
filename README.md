@@ -4,7 +4,7 @@ Long context on a graphics card with little memory. The KV cache, the part of a 
 stays in normal RAM, and the pages each step needs are streamed to the card. Nothing is left out: the model still attends
 the whole context.
 
-On a 16 GB AMD Radeon RX 9070, a 27B model runs at up to 250K tokens of context. Plain llama.cpp stops at 48K there.
+On one 16 GB AMD Radeon RX 9070, a 27B model (3-bit) runs with a 256K context window, using kv-stream. Without streaming, 64K fits.
 
 These are forks of [llama.cpp](https://github.com/ggml-org/llama.cpp), one per card maker, each following its own
 upstream. Project site: <https://katalystnord.github.io/llama.cpp-kvstream/>
@@ -17,61 +17,96 @@ upstream. Project site: <https://katalystnord.github.io/llama.cpp-kvstream/>
 | cards | RDNA 4 (gfx1201) | CUDA |
 | tested on | RX 9070, 16 GB | GTX 1650 Max-Q, 4 GB |
 | system | Linux with ROCm | Linux with CUDA 12.4 |
-| tested models | Qwen3.8 27B and models built on it | Qwen3.5 4B |
+| tested models | Qwen3.8 27B, Qwen3.6 35B-A3B | Qwen3.5 4B, Qwen3.6 35B-A3B |
 | follows | [stew675/llama-cpp-rdna-boosts](https://github.com/stew675/llama-cpp-rdna-boosts) | [RaymondHuang210129/llama.cpp-adaptive-kv-streaming](https://github.com/RaymondHuang210129/llama.cpp-adaptive-kv-streaming) |
 
 The model file still has to fit on the card with some room to spare; only the cache moves out. The cache takes normal
-RAM instead: about 9 GB for Qwen3.8 27B at 256K tokens with an 8-bit cache.
+RAM instead.
 
 The models need attention heads of size 256, and 6 query heads per KV head in the versions measured here. Models of
 other shapes (gpt-oss, Mistral Small 3.x) do not stream.
 
 ## What you gain
 
-Writing speed of Qwen3.8 27B (3-bit, 8-bit cache, drafting on) against the length of the context, on the RX 9070:
+Two ways to keep a long cache in normal RAM, on the same card with the same model:
+
+- **kv-stream** (this project) keeps the whole cache in RAM and streams the pages each step needs. When reading ends, the
+  memory that reading needed goes to a larger ring for writing.
+- **kv-window** (in [stew675's llama.cpp](https://github.com/stew675/llama-cpp-rdna-boosts)) keeps the newest cells on the
+  card and the older ones in RAM.
 
 <picture>
-  <source media="(prefers-color-scheme: dark)" srcset="kvstream/docs/figures/context-dark.svg">
-  <img alt="Qwen3.8 27B writing speed against context on the RX 9070. Plain llama.cpp: 43.6 tokens per second at 8K, 33.4 at 32K, 35.2 at 45K, and no more fits. Spilling to RAM: 5.2 at 64K and 3.6 at 125K with CPU attention, 3.2 at 125K with the driver paging. KV stream: 55.1 at 8K, 53.2 at 32K, 52.8 at 64K, 33.7 at 125K, 12.0 at 250K" src="kvstream/docs/figures/context-light.svg">
+  <source media="(prefers-color-scheme: dark)" srcset="kvstream/docs/figures/vs-window-dark.svg">
+  <img alt="Qwen3.8 27B writing speed against card memory on the RX 9070. After 64K tokens: kv-stream 21.2, 32.8 and 33.8 tokens per second at 12.2, 12.4 and 12.8 GiB; kv-window 18.1 to 28.7 at 12.0 to 12.8 GiB; no streaming 32.3 at 13.1 GiB. After 90K tokens: kv-stream 13.5, 20.7 and 30.8; kv-window 12.7 to 22.8" src="kvstream/docs/figures/vs-window-light.svg">
 </picture>
 
-| | RX 9070 desktop, 16 GB | GTX 1650 laptop, 4 GB |
-|---|---|---|
-| longest context | 48K &rarr; 250K | 43K &rarr; 125K |
-| writing, against spilling the cache to RAM | 9 to 10x faster at 125K | 2.6 to 4.5x faster at 64K |
+Qwen3.8 27B (3-bit), 98K window, paired by the card memory they use. Writing speed in tokens per second:
+
+| card memory | setup | 32K read | 64K read | 90K read |
+|---|---|---|---|---|
+| 12.2 GiB | kv-stream 600 | 35.4 | 21.2 | 13.5 |
+| 12.0 GiB | kv-window 4,096 | 29.0 | 18.1 | 12.7 |
+| 12.4 GiB | kv-stream 1200 | 36.2 | 32.8 | 20.7 |
+| 12.5 GiB | kv-window 24,576 | 32.9 | 26.8 | 16.4 |
+| 12.8 GiB | kv-stream 1600 | 36.1 | 33.8 | 30.8 |
+| 12.8 GiB | kv-window 40,960 | 35.4 | 28.7 | 22.8 |
+
+At the smallest size the two are about even. With a little more memory kv-stream writes 18 to 22% faster after 64K
+tokens and 26 to 35% faster after 90K. kv-window reads a long text slightly faster (about 770 against 740 tokens per
+second between 64K and 90K).
+
+With drafting on, after 90K tokens and writing the same text: kv-stream 53.7 tokens per second at 13.0 GiB, kv-window
+36.1 at 13.1 GiB.
+
+### A 256K window on one 16 GB card
+
+240K tokens read, then written on from there. Reading them takes 6 to 7 minutes. Drafting guesses several
+tokens ahead with a small extra head of the model, and needs card memory of its own.
+
+| setup | card memory | writing after 120K | writing after 240K | facts found in the 240K |
+|---|---|---|---|---|
+| kv-stream, small ring 1200 | 12.5 GiB | 12.4 | 5.0 | 6 of 6 |
+| kv-window 12,288 | 12.9 GiB | 10.2 | 4.7 | 6 of 6 |
+| kv-stream, small ring 900, drafting on | 13.2 GiB | not measured | 15.4 | 6 of 6 |
+| kv-window 8,192, drafting on | did not fit: it grew while reading and was stopped | | | |
 
 ## What it costs
 
-- Writing slows down with depth, because more of the cache crosses the bus for every token: 55 tokens per second at 8K,
-  34 at 125K, 12 at 250K on the RX 9070.
-- Reading a long document takes time: 212 seconds for 125K tokens on the RX 9070, 36 minutes on the laptop. It can be
-  [saved to disk](kvstream/ideas/read-once.md) and asked again in seconds.
-- While the whole context fits on the card, there is nothing to gain. Use plain llama.cpp, or the upstream forks.
+- Writing slows down with depth, because more of the cache crosses the bus for every token. After 240K tokens it is 15
+  tokens per second with drafting and 5 without: fine for questions about a very long text, slow for a conversation.
+- The model is a 3-bit version of a 27B model; a larger file leaves no room on a 16 GB card.
+- The cache takes normal RAM: about 7 GB for Qwen3.8 27B at 256K tokens with the cache types used here.
+- The 4-bit V cache changes the model's answers a little: against a 16-bit cache the first choice of the next token is
+  the same 99.1% of the time (measured on 8K texts). Streaming itself adds nothing to that: 99.1% with and without.
+
+## When you do not need it
+
+- **The context fits.** Without streaming, Qwen3.8 27B holds a 64K window on this card and writes 32 tokens per second
+  with the window full.
+- **Another model fits better.** Qwen4 35B-A3B, a mixture-of-experts model with part of its weights in RAM, holds 240K
+  tokens on the same card without streaming and writes 44 tokens per second there.
 
 ## Try it
 
-- AMD: build and run as described in [kvstream/run.md](kvstream/run.md#on-rocm), at tag `v1-2026-12-11`, the version
-  measured here.
-- NVIDIA: [kvstream/run.md](kvstream/run.md#on-cuda-raymondhuangs-fork-with-patches).
+- AMD: [how to build and run](kvstream/run.md#on-rocm), at tag `v2-2026-12-25`, the version measured here.
+- NVIDIA: [how to run](kvstream/run.md#on-cuda-raymondhuangs-fork-with-patches).
 
 ```bash
-# AMD, in llama.cpp-kvstream-amd at tag v1-2026-12-11
-UI_DIST=/path/to/llama.cpp/build/tools/ui/dist kvstream/scripts/build-rocm.sh
-MODEL=/path/to/Qwen3.8-27B.gguf kvstream/scripts/serve-long.sh 204800 8090
-python3 kvstream/bench/longctx.py 8090 125000     # hides a code word in 125K tokens and asks for it
+# AMD, in llama.cpp-kvstream-amd at tag v2-2026-12-25: a 256K window on a 16 GB card, with the small ring
+LLAMA_KV_STREAM_WAVE=24,4 llama-server -m Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf -c 262144 -np 1 -ngl 99 -fa on \
+  -ctk q8_0 -ctv q4_0 -b 2048 -ub 512 --kv-stream --kv-resident-mib 450 --kv-resident-mib-decode 1200
 ```
 
 ## On top of streaming
 
-Each has its own page: what it is, how it works, results, limits, how to use it.
+Each has its own page: what it is, how it works, results with their date, limits, how to use it.
 
-| | RX 9070 desktop | GTX 1650 laptop |
-| --- | --- | --- |
-| [Split attention](kvstream/ideas/split-attention.md): the CPU attends the oldest part of the cache where it lies, the card the rest, and the parts merge exactly | Saluki 27B at 150K: 8.9 &rarr; 11.3 t/s with a fixed share (+27%), 11.0 with the automatic one (+24%) | Qwen3.5 4B at 125K: 7.0 &rarr; 8.3 t/s (+19%) |
-| [CPU attention kernel](kvstream/ideas/cpu-attention.md) for the split | 2 to 2.3x faster on the CPU | ported, not measured on its own |
-| [A larger GPU pool](kvstream/ideas/gpu-pool.md) for models with small weights | Saluki 27B at 125K: 16.2 &rarr; 30.2 t/s (+86%) | not measured |
-| [8-bit V cache](kvstream/ideas/q8-v-cache.md) | long context usable for coding; 8 to 35% slower than 4-bit V | not measured |
-| [Read once, ask later](kvstream/ideas/read-once.md) | 125K document: 212 s to read, 4.6 s to restore and answer | 36 min to read, 28 s to restore and answer |
+- [Split attention](kvstream/ideas/split-attention.md): the CPU attends the oldest part of the cache where it lies, the card the
+  rest, and the parts merge exactly
+- [CPU attention kernel](kvstream/ideas/cpu-attention.md) for the split
+- [A larger GPU pool](kvstream/ideas/gpu-pool.md) for models with small weights
+- [8-bit V cache](kvstream/ideas/q8-v-cache.md)
+- [Read once, ask later](kvstream/ideas/read-once.md): save a long document's cache to disk and ask again in seconds
 
 ## What does not help
 
@@ -80,11 +115,14 @@ Each has its own page: what it is, how it works, results, limits, how to use it.
 
 ## What was measured, and when
 
-The results are from December 2026, on the versions of that time: AMD tag `v1-2026-12-11`, and Raymond Huang's
-`bcf1a81d6` with [six patches](kvstream/cuda/patches/). The current versions follow their upstreams and have not been
-measured yet. Compare numbers within a row, not between the two computers: models and settings differ
-([kvstream/systems.md](kvstream/systems.md)). Every number has its log in `kvstream/results/` and its script in
-`kvstream/bench/`.
+All numbers on this page are from 2026-12-25: stew675's release r630 (`v20-9c6a37dab-r630`), kv-window without any change
+of ours, kv-stream as our branch on the same release. AMD Radeon RX 9070 16 GB, Ryzen 9 5900X, 64 GB DDR4, PCIe 4.0 x16,
+ROCm 10.2, with the desktop running on the same card. Greedy, 200 tokens written at each depth, 8-bit K and 4-bit V
+cache. The pairs without drafting are averages of two or three runs that agree within 1%; the 256K rows are one run each.
+Card memory is what the server uses, without the desktop. It is one computer: on another the numbers will differ.
+
+Every number is in `kvstream/results/`, and the scripts are in `kvstream/bench/`. Results on other systems and versions,
+the NVIDIA laptop included, are on the page of [tested systems](kvstream/systems.md) and on the page of each idea.
 
 ## Models
 
@@ -92,11 +130,12 @@ On the RX 9070 desktop (the laptop runs Qwen3.5 4B Q4_K_M; see [kvstream/systems
 
 | name here | file | from | built on |
 |---|---|---|---|
-| Qwen3.8 27B | `Qwen3.8-27B-UD-IQ3_S.gguf`, 12.0 GB, 3-bit, with the MTP head used for drafting | [unsloth/Qwen3.8-27B-GGUF](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) | [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) |
+| Qwen3.8 27B, 3-bit, on this page | `Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf`, 12.1 GB, with the MTP head used for drafting | [ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF) | [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) |
+| Qwen3.8 27B, earlier results | `Qwen3.8-27B-UD-IQ3_S.gguf`, 12.0 GB, 3-bit, with the MTP head used for drafting | [unsloth/Qwen3.8-27B-GGUF](https://huggingface.co/unsloth/Qwen3.8-27B-GGUF) | [Qwen/Qwen3.8-27B](https://huggingface.co/Qwen/Qwen3.8-27B) |
 | Saluki 27B | `Underdog-Saluki-27B-1.0-IQ2-mix.gguf`, 7.9 GB, 2-bit, and `mmproj-Underdog-Saluki-27B-1.0-Q8_0.gguf` for vision | [ConwayResearch/Underdog-Saluki-27B-1.0](https://huggingface.co/ConwayResearch/Underdog-Saluki-27B-1.0) | [ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF](https://huggingface.co/ISTA-DASLab/Qwen3.8-27B-GSQ-RCO-GGUF), from Qwen3.8 27B |
 
-Both have the attention shape the streaming kernels take (16 attention layers with 4 KV heads of 256, 6 query heads
-per KV head), so both stream. The files measured are these downloads: the Qwen3.8 file has the published SHA-256,
+All have the attention shape the streaming kernels take (16 attention layers with 4 KV heads of 256, 6 query heads
+per KV head), so all stream. The files measured are these downloads: the `UD-IQ3_S` file has the published SHA-256,
 the Saluki model file the published size and its vision projector the published SHA-256.
 
 ## Where this comes from

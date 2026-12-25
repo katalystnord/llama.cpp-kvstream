@@ -1,6 +1,6 @@
 ---
 title: "Long context on a consumer GPU"
-description: "A llama.cpp fork that keeps the KV cache in host RAM and streams the pages each step needs to the GPU: a 27B model at 250K context on a 16 GB card, with exact split CPU/GPU attention. Each idea with its results on each tested system."
+description: "A llama.cpp fork that keeps the KV cache in host RAM and streams the pages each step needs to the GPU: a 27B model with a 256K context window on one 16 GB card. Each idea with its results on each tested system."
 ---
 
 <div class="hero">
@@ -17,9 +17,10 @@ description: "A llama.cpp fork that keeps the KV cache in host RAM and streams t
   </div>
 </div>
 <div class="hero-stats">
-  <div class="hero-stat"><b>250K</b><span>tokens of context for a 27B model on a 16 GB RX 9070; plain llama.cpp stops at 48K</span></div>
-  <div class="hero-stat"><b>9 to 10x</b><span>faster writing at 125K than letting the cache spill to RAM, on the same card</span></div>
-  <div class="hero-stat"><b>4.6 s</b><span>to ask again about a 125K-token document after a restart, instead of 212 s to read it</span></div>
+  <div class="hero-stat"><b>256K</b><span>context window for a 27B model (3-bit) on one 16 GB RX 9070, with 240K tokens really read; 64K fits without streaming</span></div>
+  <div class="hero-stat"><b>up to +35%</b><span>writing speed after 90K tokens, against kv-window at the same card memory</span></div>
+  <div class="hero-stat"><b>6 of 6</b><span>facts found again in a text of 240K tokens</span></div>
+</div>
 </div>
 </div>
 </div>
@@ -32,60 +33,95 @@ description: "A llama.cpp fork that keeps the KV cache in host RAM and streams t
 | cards | RDNA 4 (gfx1201) | CUDA |
 | tested on | RX 9070, 16 GB | GTX 1650 Max-Q, 4 GB |
 | system | Linux with ROCm | Linux with CUDA 12.4 |
-| tested models | Qwen3.8 27B and models built on it | Qwen3.5 4B |
+| tested models | Qwen3.8 27B, Qwen3.6 35B-A3B | Qwen3.5 4B, Qwen3.6 35B-A3B |
 | follows | [stew675/llama-cpp-rdna-boosts](https://github.com/stew675/llama-cpp-rdna-boosts) | [RaymondHuang210129/llama.cpp-adaptive-kv-streaming](https://github.com/RaymondHuang210129/llama.cpp-adaptive-kv-streaming) |
 
 The model file still has to fit on the card with some room to spare; only the cache moves out. The cache takes normal
-RAM instead: about 9 GB for Qwen3.8 27B at 256K tokens with an 8-bit cache.
+RAM instead.
 
 The models need attention heads of size 256, and 6 query heads per KV head in the versions measured here. Models of
 other shapes (gpt-oss, Mistral Small 3.x) do not stream.
 
 ## What you gain
 
-Writing speed of Qwen3.8 27B (3-bit, 8-bit cache, drafting on) against the length of the context, on the RX 9070:
+Two ways to keep a long cache in normal RAM, on the same card with the same model:
+
+- **kv-stream** (this project) keeps the whole cache in RAM and streams the pages each step needs. When reading ends, the
+  memory that reading needed goes to a larger ring for writing.
+- **kv-window** (in [stew675's llama.cpp](https://github.com/stew675/llama-cpp-rdna-boosts)) keeps the newest cells on the
+  card and the older ones in RAM.
 
 <figure class="figure">
-  <img src="./assets/figures/context-dark.svg" alt="Qwen3.8 27B writing speed against context on the RX 9070. Plain llama.cpp: 43.6 tokens per second at 8K, 33.4 at 32K, 35.2 at 45K, and no more fits. Spilling to RAM: 5.2 at 64K and 3.6 at 125K with CPU attention, 3.2 at 125K with the driver paging. KV stream: 55.1 at 8K, 53.2 at 32K, 52.8 at 64K, 33.7 at 125K, 12.0 at 250K">
+  <img src="./assets/figures/vs-window-dark.svg" alt="Qwen3.8 27B writing speed against card memory on the RX 9070. After 64K tokens: kv-stream 21.2, 32.8 and 33.8 tokens per second at 12.2, 12.4 and 12.8 GiB; kv-window 18.1 to 28.7 at 12.0 to 12.8 GiB; no streaming 32.3 at 13.1 GiB. After 90K tokens: kv-stream 13.5, 20.7 and 30.8; kv-window 12.7 to 22.8">
 </figure>
 
-| | RX 9070 desktop, 16 GB | GTX 1650 laptop, 4 GB |
-|---|---|---|
-| longest context | 48K &rarr; 250K | 43K &rarr; 125K |
-| writing, against spilling the cache to RAM | 9 to 10x faster at 125K | 2.6 to 4.5x faster at 64K |
+Qwen3.8 27B (3-bit), 98K window, paired by the card memory they use. Writing speed in tokens per second:
+
+| card memory | setup | 32K read | 64K read | 90K read |
+|---|---|---|---|---|
+| 12.2 GiB | kv-stream 600 | 35.4 | 21.2 | 13.5 |
+| 12.0 GiB | kv-window 4,096 | 29.0 | 18.1 | 12.7 |
+| 12.4 GiB | kv-stream 1200 | 36.2 | 32.8 | 20.7 |
+| 12.5 GiB | kv-window 24,576 | 32.9 | 26.8 | 16.4 |
+| 12.8 GiB | kv-stream 1600 | 36.1 | 33.8 | 30.8 |
+| 12.8 GiB | kv-window 40,960 | 35.4 | 28.7 | 22.8 |
+
+At the smallest size the two are about even. With a little more memory kv-stream writes 18 to 22% faster after 64K
+tokens and 26 to 35% faster after 90K. kv-window reads a long text slightly faster (about 770 against 740 tokens per
+second between 64K and 90K).
+
+With drafting on, after 90K tokens and writing the same text: kv-stream 53.7 tokens per second at 13.0 GiB, kv-window
+36.1 at 13.1 GiB.
+
+### A 256K window on one 16 GB card
+
+240K tokens read, then written on from there. Reading them takes 6 to 7 minutes. Drafting guesses several
+tokens ahead with a small extra head of the model, and needs card memory of its own.
+
+| setup | card memory | writing after 120K | writing after 240K | facts found in the 240K |
+|---|---|---|---|---|
+| kv-stream, small ring 1200 | 12.5 GiB | 12.4 | 5.0 | 6 of 6 |
+| kv-window 12,288 | 12.9 GiB | 10.2 | 4.7 | 6 of 6 |
+| kv-stream, small ring 900, drafting on | 13.2 GiB | not measured | 15.4 | 6 of 6 |
+| kv-window 8,192, drafting on | did not fit: it grew while reading and was stopped | | | |
 
 ## What it costs
 
-- Writing slows down with depth, because more of the cache crosses the bus for every token: 55 tokens per second at 8K,
-  34 at 125K, 12 at 250K on the RX 9070.
-- Reading a long document takes time: 212 seconds for 125K tokens on the RX 9070, 36 minutes on the laptop. It can be
-  [saved to disk](./ideas/read-once.html) and asked again in seconds.
-- While the whole context fits on the card, there is nothing to gain. Use plain llama.cpp, or the upstream forks.
+- Writing slows down with depth, because more of the cache crosses the bus for every token. After 240K tokens it is 15
+  tokens per second with drafting and 5 without: fine for questions about a very long text, slow for a conversation.
+- The model is a 3-bit version of a 27B model; a larger file leaves no room on a 16 GB card.
+- The cache takes normal RAM: about 7 GB for Qwen3.8 27B at 256K tokens with the cache types used here.
+- The 4-bit V cache changes the model's answers a little: against a 16-bit cache the first choice of the next token is
+  the same 99.1% of the time (measured on 8K texts). Streaming itself adds nothing to that: 99.1% with and without.
+
+## When you do not need it
+
+- **The context fits.** Without streaming, Qwen3.8 27B holds a 64K window on this card and writes 32 tokens per second
+  with the window full.
+- **Another model fits better.** Qwen4 35B-A3B, a mixture-of-experts model with part of its weights in RAM, holds 240K
+  tokens on the same card without streaming and writes 44 tokens per second there.
 
 ## Try it
 
-- AMD: build and run as described in [how to run](./run.html#on-rocm), at tag `v1-2026-12-11`, the version
-  measured here.
+- AMD: [how to build and run](./run.html#on-rocm), at tag `v2-2026-12-25`, the version measured here.
 - NVIDIA: [how to run](./run.html#on-cuda-raymondhuangs-fork-with-patches).
 
 ```bash
-# AMD, in llama.cpp-kvstream-amd at tag v1-2026-12-11
-UI_DIST=/path/to/llama.cpp/build/tools/ui/dist kvstream/scripts/build-rocm.sh
-MODEL=/path/to/Qwen3.8-27B.gguf kvstream/scripts/serve-long.sh 204800 8090
-python3 kvstream/bench/longctx.py 8090 125000     # hides a code word in 125K tokens and asks for it
+# AMD, in llama.cpp-kvstream-amd at tag v2-2026-12-25: a 256K window on a 16 GB card, with the small ring
+LLAMA_KV_STREAM_WAVE=24,4 llama-server -m Qwen3.8-27B-GSQ-RCO-IQ3_S-mtp.gguf -c 262144 -np 1 -ngl 99 -fa on \
+  -ctk q8_0 -ctv q4_0 -b 2048 -ub 512 --kv-stream --kv-resident-mib 450 --kv-resident-mib-decode 1200
 ```
 
 ## On top of streaming
 
-Each has its own page: what it is, how it works, results, limits, how to use it.
+Each has its own page: what it is, how it works, results with their date, limits, how to use it.
 
-| | RX 9070 desktop | GTX 1650 laptop |
-| --- | --- | --- |
-| [Split attention](./ideas/split-attention.html): the CPU attends the oldest part of the cache where it lies, the card the rest, and the parts merge exactly | Saluki 27B at 150K: 8.9 &rarr; 11.3 t/s with a fixed share (+27%), 11.0 with the automatic one (+24%) | Qwen3.5 4B at 125K: 7.0 &rarr; 8.3 t/s (+19%) |
-| [CPU attention kernel](./ideas/cpu-attention.html) for the split | 2 to 2.3x faster on the CPU | ported, not measured on its own |
-| [A larger GPU pool](./ideas/gpu-pool.html) for models with small weights | Saluki 27B at 125K: 16.2 &rarr; 30.2 t/s (+86%) | not measured |
-| [8-bit V cache](./ideas/q8-v-cache.html) | long context usable for coding; 8 to 35% slower than 4-bit V | not measured |
-| [Read once, ask later](./ideas/read-once.html) | 125K document: 212 s to read, 4.6 s to restore and answer | 36 min to read, 28 s to restore and answer |
+- [Split attention](./ideas/split-attention.html): the CPU attends the oldest part of the cache where it lies, the card the
+  rest, and the parts merge exactly
+- [CPU attention kernel](./ideas/cpu-attention.html) for the split
+- [A larger GPU pool](./ideas/gpu-pool.html) for models with small weights
+- [8-bit V cache](./ideas/q8-v-cache.html)
+- [Read once, ask later](./ideas/read-once.html): save a long document's cache to disk and ask again in seconds
 
 ## What does not help
 
@@ -94,11 +130,14 @@ Each has its own page: what it is, how it works, results, limits, how to use it.
 
 ## What was measured, and when
 
-The results are from December 2026, on the versions of that time: AMD tag `v1-2026-12-11`, and Raymond Huang's
-`bcf1a81d6` with [six patches](https://github.com/katalystnord/llama.cpp-kvstream/tree/main/kvstream/cuda/patches). The current versions follow their upstreams and have not been
-measured yet. Compare numbers within a row, not between the two computers: models and settings differ
-([tested systems](./systems.html)). Every number has its log in `kvstream/results/` and its script in
-`kvstream/bench/`.
+All numbers on this page are from 2026-12-25: stew675's release r630 (`v20-9c6a37dab-r630`), kv-window without any change
+of ours, kv-stream as our branch on the same release. AMD Radeon RX 9070 16 GB, Ryzen 9 5900X, 64 GB DDR4, PCIe 4.0 x16,
+ROCm 10.2, with the desktop running on the same card. Greedy, 200 tokens written at each depth, 8-bit K and 4-bit V
+cache. The pairs without drafting are averages of two or three runs that agree within 1%; the 256K rows are one run each.
+Card memory is what the server uses, without the desktop. It is one computer: on another the numbers will differ.
+
+Every number is in `kvstream/results/`, and the scripts are in `kvstream/bench/`. Results on other systems and versions,
+the NVIDIA laptop included, are on the page of [tested systems](./systems.html) and on the page of each idea.
 
 ## Where this comes from
 

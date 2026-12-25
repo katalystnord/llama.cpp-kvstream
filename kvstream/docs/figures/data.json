@@ -146,5 +146,98 @@
       ]
     ],
     "source": "save-restore-2026-10-28.log (Qwen3.8 27B, restore 2.7 s + answer 1.9 s)"
+  },
+  "vs_window": {
+    "title": "Qwen3.8 27B: writing speed against card memory, RX 9070 16 GB",
+    "columns": [
+      "size (kv-stream MiB, kv-window cells)",
+      "card memory of the server, GiB",
+      "tokens/s at 32K",
+      "at 64K",
+      "at 90K",
+      "runs"
+    ],
+    "stream": {
+      "label": "kv-stream",
+      "rows": [
+        [
+          "600",
+          12.17,
+          35.4,
+          21.2,
+          13.5,
+          3
+        ],
+        [
+          "1200",
+          12.45,
+          36.2,
+          32.8,
+          20.7,
+          3
+        ],
+        [
+          "1600",
+          12.83,
+          36.1,
+          33.8,
+          30.8,
+          3
+        ]
+      ]
+    },
+    "window": {
+      "label": "kv-window",
+      "rows": [
+        [
+          "4096",
+          12.03,
+          29.0,
+          18.1,
+          12.7,
+          2
+        ],
+        [
+          "16384",
+          12.3,
+          31.9,
+          22.8,
+          14.4,
+          2
+        ],
+        [
+          "24576",
+          12.53,
+          32.9,
+          26.8,
+          16.4,
+          2
+        ],
+        [
+          "32768",
+          12.68,
+          35.5,
+          27.8,
+          19.7,
+          2
+        ],
+        [
+          "40960",
+          12.83,
+          35.4,
+          28.7,
+          22.8,
+          2
+        ]
+      ]
+    },
+    "none": {
+      "label": "no streaming",
+      "depth": 64512,
+      "gib": 13.11,
+      "tps": 32.3,
+      "runs": 1
+    },
+    "source": "kvstream/results/rx9070-ryzen5900x/kvstream-vs-window-r630-2026-12-25.jsonl (98K window, K q8_0, V q4_0, no drafting, 200 tokens written, greedy)"
   }
 }

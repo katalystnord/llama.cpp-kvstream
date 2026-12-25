@@ -2,6 +2,28 @@
 
 ## On ROCm
 
+Tag `v2-2026-12-25` of [llama.cpp-kvstream-amd](https://github.com/katalystnord/llama.cpp-kvstream-amd), measured with ROCm 10.2 on an RDNA 4 GPU (gfx1201). Build it with the cache types you use compiled in:
+
+```bash
+cmake -S . -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DGGML_HIP=ON -DGPU_TARGETS=gfx1201 \
+  -DCMAKE_HIP_ARCHITECTURES=gfx1201 -DGGML_HIP_NO_VMM=OFF -DCMAKE_PREFIX_PATH=/opt/rocm \
+  "-DGGML_CUDA_FA_QUANTS=q4_0-q4_0;q8_0-q8_0;q8_0-q4_0;f16-f16"
+cmake --build build --target llama-server
+```
+
+```bash
+build/bin/llama-server -m model.gguf -c 98304 -np 1 -ngl 99 -fa on -ctk q8_0 -ctv q4_0 -b 2048 -ub 512 \
+  --kv-stream --kv-resident-mib 450 --kv-resident-mib-decode 1600
+```
+
+- `--kv-resident-mib-decode` is the card memory for the cache while writing: more is faster. On a 16 GB card with a desktop on it, 1200 to 1600 fits Qwen3.8 27B (3-bit) with a 98K window.
+- For a 256K window add `LLAMA_KV_STREAM_WAVE=24,4` in front (one small ring instead of buffers that grow with the context) and take 1200, or 900 with drafting on and `--kv-resident-mib 250`.
+- Drafting with the model's MTP head: `--spec-type draft-mtp,ngram-mod --spec-draft-n-max 4`.
+
+How it was measured: [`bench/r630/`](bench/r630/README.md).
+
+## On ROCm, the version of 2026-12-11
+
 Run these in [llama.cpp-kvstream-amd](https://github.com/katalystnord/llama.cpp-kvstream-amd) at tag `v1-2026-12-11`, which has the code and the same scripts.
 
 Linux, ROCm and an RDNA 4 GPU (gfx1201). Tested with ROCm 7.1, 7.2 and 10.2.
