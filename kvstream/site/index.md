@@ -23,7 +23,6 @@ description: "A llama.cpp fork that keeps the KV cache in host RAM and streams t
 </div>
 </div>
 </div>
-</div>
 
 ## Will it run on my card?
 
