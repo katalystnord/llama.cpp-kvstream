@@ -23,8 +23,8 @@ upstream. Project site: <https://katalystnord.github.io/llama.cpp-kvstream/>
 The model file still has to fit on the card with some room to spare; only the cache moves out. The cache takes normal
 RAM instead.
 
-The models need attention heads of size 256, and 6 query heads per KV head in the versions measured here. Models of
-other shapes (gpt-oss, Mistral Small 3.x) do not stream.
+The models need attention heads of size 256: Qwen3.8 27B (6 query heads per KV head) and Qwen3.6 35B-A3B (8) are tested.
+Models with other head sizes (gpt-oss, Mistral Small 3.x) do not stream.
 
 ## What you gain
 
