@@ -1,0 +1,11 @@
+{"label": "v33-a640-c32768-Qwen3.5-4B-Q4_K_M-smoke@8000", "prompt_tokens": 8068, "wall_s": 54.6, "prefill_tps": 166.9, "decode_tps": 24.3, "draft": "None/None", "needle_found": true, "peak_mib": 3341}
+{"label": "v33-a640-c65536-Qwen3.5-4B-Q4_K_M@32000", "prompt_tokens": 32069, "wall_s": 270.9, "prefill_tps": 122.0, "decode_tps": 19.4, "draft": "None/None", "needle_found": true, "peak_mib": 3343}
+{"label": "v33-a640-c65536-Qwen3.5-4B-Q4_K_M@60000", "prompt_tokens": 60068, "wall_s": 667.4, "prefill_tps": 91.8, "decode_tps": 14.2, "draft": "None/None", "needle_found": true, "peak_mib": 3343}
+{"label": "v33-a640-c32768-Qwen3.6-35B-A3B-UD-Q4_K_M@8000", "prompt_tokens": 8068, "wall_s": 126.3, "prefill_tps": 70.5, "decode_tps": 17.1, "draft": "None/None", "needle_found": true, "peak_mib": 2681}
+{"label": "v33-a640-c32768-Qwen3.6-35B-A3B-UD-Q4_K_M@24000", "prompt_tokens": 24068, "wall_s": 404.4, "prefill_tps": 61.4, "decode_tps": 15.5, "draft": "None/None", "needle_found": true, "peak_mib": 2681}
+{"label": "v33-a320-c32768-Qwen3.6-35B-A3B-UD-Q4_K_M@24000", "prompt_tokens": 24068, "wall_s": 403.6, "prefill_tps": 61.5, "decode_tps": 15.2, "draft": "None/None", "needle_found": true, "peak_mib": 2361}
+{"label": "v33-a640-c131072-Qwen3.6-35B-A3B-UD-Q4_K_M@90000", "prompt_tokens": 90068, "wall_s": 2339.7, "prefill_tps": 38.8, "decode_tps": 9.1, "draft": "None/None", "needle_found": true, "peak_mib": 2683}
+{"label": "v33-a0-c98304-Qwen3.6-35B-A3B-UD-Q4_K_M@90000", "prompt_tokens": 90068, "wall_s": 2135.0, "prefill_tps": 42.6, "decode_tps": 10.0, "draft": "None/None", "needle_found": true, "peak_mib": 3405}
+{"label": "v33-a0-c98304-Qwen3.6-35B-A3B-UD-Q4_K_M-nkvo@24000", "prompt_tokens": 24068, "wall_s": 410.3, "prefill_tps": 61.7, "decode_tps": 9.0, "draft": "None/None", "needle_found": true, "peak_mib": 2443}
+{"label": "v33-a240-c32768-Qwen3.6-35B-A3B-UD-Q4_K_M@24000", "prompt_tokens": 24068, "wall_s": 386.4, "prefill_tps": 64.4, "decode_tps": 15.1, "draft": "None/None", "needle_found": true, "peak_mib": 2281}
+{"label": "v33-a0-c32768-Qwen3.6-35B-A3B-UD-Q4_K_M@24000", "prompt_tokens": 24068, "wall_s": 392.0, "prefill_tps": 63.3, "decode_tps": 16.0, "draft": "None/None", "needle_found": true, "peak_mib": 2565}
