@@ -1,0 +1,329 @@
+{
+ "rx9070": {
+  "title": "Writing speed against context window size, 16 GB card",
+  "sub": "Tokens per second with the window nearly full. Radeon RX 9070, Qwen3.8 27B (3-bit), no drafting.",
+  "fits": 80,
+  "xmax": 256,
+  "xticks": [
+   16,
+   32,
+   64,
+   80,
+   96,
+   128,
+   192,
+   256
+  ],
+  "ymax": 40,
+  "ystep": 10,
+  "series": [
+   {
+    "name": "kv-stream",
+    "slot": "s1",
+    "points": [
+     [
+      16,
+      38.02
+     ],
+     [
+      32,
+      36.25
+     ],
+     [
+      64,
+      30.83
+     ],
+     [
+      80,
+      24.79
+     ],
+     [
+      96,
+      17.55
+     ],
+     [
+      128,
+      11.15
+     ],
+     [
+      192,
+      6.44
+     ],
+     [
+      256,
+      4.52
+     ]
+    ]
+   },
+   {
+    "name": "kv-window",
+    "slot": "s3",
+    "points": [
+     [
+      16,
+      37.23
+     ],
+     [
+      32,
+      29.97
+     ],
+     [
+      64,
+      20.83
+     ],
+     [
+      80,
+      16.1
+     ],
+     [
+      96,
+      12.71
+     ],
+     [
+      128,
+      9.1
+     ],
+     [
+      192,
+      5.86
+     ],
+     [
+      256,
+      4.27
+     ]
+    ]
+   },
+   {
+    "name": "standard llama.cpp",
+    "slot": "s2",
+    "spill": true,
+    "points": [
+     [
+      16,
+      29.24
+     ],
+     [
+      32,
+      30.06
+     ],
+     [
+      64,
+      28.03
+     ],
+     [
+      80,
+      27.23
+     ],
+     [
+      96,
+      12.8
+     ],
+     [
+      128,
+      8.68
+     ],
+     [
+      192,
+      4.28
+     ],
+     [
+      256,
+      2.29
+     ]
+    ]
+   }
+  ],
+  "labels": [
+   [
+    "standard llama.cpp",
+    80,
+    10,
+    -12,
+    "start"
+   ],
+   [
+    "standard llama.cpp",
+    256,
+    -10,
+    15,
+    "end"
+   ],
+   [
+    "kv-stream",
+    16,
+    11,
+    -3,
+    "start"
+   ],
+   [
+    "kv-stream",
+    96,
+    12,
+    -6,
+    "start"
+   ],
+   [
+    "kv-stream",
+    128,
+    6,
+    -12,
+    "start"
+   ],
+   [
+    "kv-stream",
+    256,
+    0,
+    -14,
+    "end"
+   ]
+  ],
+  "note": "80K is the largest window measured that fits, with 1 GB kept free"
+ },
+ "gtx1650": {
+  "title": "Writing speed against context window size, 4 GB laptop card",
+  "sub": "Tokens per second with the window nearly full. GeForce GTX 1650, Qwen3.5 4B (4-bit), no drafting.",
+  "fits": 40,
+  "note": "40K is the largest window measured that fits; 44K does not",
+  "xmax": 128,
+  "xticks": [
+   16,
+   32,
+   40,
+   48,
+   64,
+   96,
+   128
+  ],
+  "ymax": 30,
+  "ystep": 5,
+  "series": [
+   {
+    "name": "kv-stream",
+    "slot": "s1",
+    "points": [
+     [
+      16,
+      22.76
+     ],
+     [
+      32,
+      18.84
+     ],
+     [
+      40,
+      17.3
+     ],
+     [
+      48,
+      15.94
+     ],
+     [
+      64,
+      13.63
+     ],
+     [
+      96,
+      10.32
+     ],
+     [
+      128,
+      6.84
+     ]
+    ]
+   },
+   {
+    "name": "standard llama.cpp",
+    "slot": "s2",
+    "spill": true,
+    "points": [
+     [
+      16,
+      24.33
+     ],
+     [
+      32,
+      19.94
+     ],
+     [
+      40,
+      18.07
+     ],
+     [
+      48,
+      16.24
+     ],
+     [
+      64,
+      11.32
+     ],
+     [
+      96,
+      6.21
+     ],
+     [
+      128,
+      4.253
+     ]
+    ]
+   }
+  ],
+  "labels": [
+   [
+    "standard llama.cpp",
+    16,
+    11,
+    -3,
+    "start"
+   ],
+   [
+    "standard llama.cpp",
+    40,
+    11,
+    -9,
+    "start"
+   ],
+   [
+    "kv-stream",
+    64,
+    9,
+    -10,
+    "start"
+   ],
+   [
+    "standard llama.cpp",
+    64,
+    -8,
+    18,
+    "end"
+   ],
+   [
+    "kv-stream",
+    96,
+    7,
+    -11,
+    "start"
+   ],
+   [
+    "standard llama.cpp",
+    96,
+    -4,
+    20,
+    "end"
+   ],
+   [
+    "kv-stream",
+    128,
+    0,
+    -14,
+    "end"
+   ],
+   [
+    "standard llama.cpp",
+    128,
+    0,
+    21,
+    "end"
+   ]
+  ]
+ }
+}

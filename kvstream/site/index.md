@@ -17,7 +17,7 @@ description: "A llama.cpp fork that keeps the KV cache in host RAM and streams t
   </div>
 </div>
 <div class="hero-stats">
-  <div class="hero-stat"><b>256K</b><span>context window for a 27B model (3-bit) on one 16 GB RX 9070, with 240K tokens really read; 64K fits without streaming</span></div>
+  <div class="hero-stat"><b>256K</b><span>context window for a 27B model (3-bit) on one 16 GB RX 9070, with 240K tokens really read; 80K fits without streaming</span></div>
   <div class="hero-stat"><b>128K</b><span>context window for a 35B model (4-bit) on a 4 GB laptop card, with 90K tokens really read</span></div>
   <div class="hero-stat"><b>6 of 6</b><span>facts found again in a text of 240K tokens</span></div>
 </div>
@@ -41,6 +41,54 @@ RAM instead.
 The models need attention heads of size 256: Qwen3.8 27B (6 query heads per KV head) and Qwen3.6 35B-A3B (8) are tested.
 Models with other head sizes (gpt-oss, Mistral Small 3.x) do not stream.
 
+## Writing speed against window size
+
+Each window is filled almost completely, then 200 tokens are written. One fixed setting per method for every size, no
+drafting. Standard llama.cpp keeps everything on the card while it fits, and moves part of the model to normal RAM when it
+no longer does. Measured on 2026-12-27, one run per point: [settings and raw numbers](https://github.com/katalystnord/llama.cpp-kvstream/blob/main/kvstream/bench/windows/README.md).
+
+### 16 GB AMD card
+
+<p>
+  <img src="./assets/figures/windows-rx9070-dark.svg" alt="Writing speed in tokens per second against context window size, Qwen3.8 27B on the 16 GB RX 9070; without streaming the card is full after 80K. kv-stream: 38.0 at 16K, 36.2 at 32K, 30.8 at 64K, 24.8 at 80K, 17.6 at 96K, 11.2 at 128K, 6.4 at 192K, 4.5 at 256K. kv-window: 37.2 at 16K, 30.0 at 32K, 20.8 at 64K, 16.1 at 80K, 12.7 at 96K, 9.1 at 128K, 5.9 at 192K, 4.3 at 256K. standard llama.cpp: 29.2 at 16K, 30.1 at 32K, 28.0 at 64K, 27.2 at 80K, 12.8 at 96K, 8.7 at 128K, 4.3 at 192K, 2.3 at 256K">
+</p>
+
+| window | standard llama.cpp | kv-window | kv-stream | kv-stream against standard | kv-stream against kv-window |
+|---|---|---|---|---|---|
+| 16K | 29.2 | 37.2 | 38.0 | 30% faster | 2% faster |
+| 32K | 30.1 | 30.0 | 36.2 | 21% faster | 21% faster |
+| 64K | 28.0 | 20.8 | 30.8 | 10% faster | 48% faster |
+| 80K | 27.2 | 16.1 | 24.8 | 9% slower | 54% faster |
+| 96K | 12.8 | 12.7 | 17.6 | 37% faster | 38% faster |
+| 128K | 8.7 | 9.1 | 11.2 | 28% faster | 23% faster |
+| 192K | 4.3 | 5.9 | 6.4 | 50% faster | 10% faster |
+| 256K | 2.3 | 4.3 | 4.5 | 97% faster | 6% faster |
+
+- **Against standard llama.cpp:** as long as everything fits on the card, there is no need to stream. From 96K on kv-stream
+  is 28 to 97% faster. The lead up to 64K is mostly not from streaming: standard is the official Vulkan build, the other two
+  run on stew675's ROCm code, which is faster on this card.
+- **Against kv-window:** with about the same card memory, kv-stream is ahead at every size, most from 64K to 96K. At 16K, and from
+  192K on, the two are close: at the long end almost the whole cache has to cross the bus with either of them.
+
+### 4 GB NVIDIA laptop card
+
+<p>
+  <img src="./assets/figures/windows-gtx1650-dark.svg" alt="Writing speed in tokens per second against context window size, Qwen3.5 4B on a 4 GB GTX 1650; without streaming the card is full after 40K. kv-stream: 22.8 at 16K, 18.8 at 32K, 17.3 at 40K, 15.9 at 48K, 13.6 at 64K, 10.3 at 96K, 6.8 at 128K. standard llama.cpp: 24.3 at 16K, 19.9 at 32K, 18.1 at 40K, 16.2 at 48K, 11.3 at 64K, 6.2 at 96K, 4.3 at 128K">
+</p>
+
+| window | standard llama.cpp | kv-stream | kv-stream against standard |
+|---|---|---|---|
+| 16K | 24.3 | 22.8 | 6% slower |
+| 32K | 19.9 | 18.8 | 6% slower |
+| 40K | 18.1 | 17.3 | 4% slower |
+| 48K | 16.2 | 15.9 | 2% slower |
+| 64K | 11.3 | 13.6 | 20% faster |
+| 96K | 6.2 | 10.3 | 66% faster |
+| 128K | 4.3 | 6.8 | 61% faster |
+
+Up to 48K kv-stream gains nothing here and is slightly slower. From 64K on it is 20 to 66% faster. kv-window is not part of
+this fork, so it is not in this graph.
+
 ## How it compares
 
 There is more than one way to keep a long cache in normal RAM. This is how we see two of them on 2026-12-25. Both are
@@ -49,7 +97,7 @@ being worked on, so it may change soon.
 | | kv-stream | kv-window |
 |---|---|---|
 | where to get it | NVIDIA: [Raymond Huang's fork](https://github.com/RaymondHuang210129/llama.cpp-adaptive-kv-streaming), where the design comes from, and [ours](https://github.com/katalystnord/llama.cpp-kvstream-nvidia) on top of it. AMD: [our version](https://github.com/katalystnord/llama.cpp-kvstream-amd) | an alternative for AMD, built into [stew675's llama.cpp](https://github.com/stew675/llama-cpp-rdna-boosts) (`--kv-window`) |
-| good at | writing speed for its card memory, from about 64K tokens on in our tests; card memory for the cache is a budget you set | works with any model, Qwen4 included; nothing extra to build on top of that release; can choose its own size (`auto`); reads a long text slightly faster |
+| good at | writing speed for its card memory, most from 64K to 96K in our tests; card memory for the cache is a budget you set | works with any model, Qwen4 included; nothing extra to build on top of that release; can choose its own size (`auto`); reads a long text slightly faster |
 | limits today | experimental; only models with attention heads of size 256; on AMD it does not work with Qwen4 yet; a separate fork | in our tests writing slowed down more on long texts, and with drafting its card memory grew with the text |
 | what comes next | an optional faster mode that streams only the pages the model pays most attention to. It is less exact: in early tests it found 4 to 6 of 6 facts, where full streaming found all 6 | stew675 develops it, and new versions come often: see the [releases](https://github.com/stew675/llama-cpp-rdna-boosts/releases) for what is new since r630, the version tested here |
 
@@ -108,8 +156,8 @@ its experts on the CPU.
 
 ## When you do not need it
 
-- **The context fits.** Without streaming, Qwen3.8 27B holds a 64K window on this card and writes 32 tokens per second
-  with the window full.
+- **The context fits.** Without streaming, Qwen3.8 27B holds an 80K window on this card with standard llama.cpp and writes
+  27 tokens per second with the window full.
 - **Another model fits better.** Qwen4 35B-A3B, a mixture-of-experts model with part of its weights in RAM, holds 240K
   tokens on the same card without streaming and writes 44 tokens per second there.
 
@@ -142,13 +190,14 @@ Each has its own page: what it is, how it works, results with their date, limits
 
 ## What was measured, and when
 
-The AMD numbers on this page are from 2026-12-25: stew675's release r630 (`v20-9c6a37dab-r630`), kv-window without any change
+The window size graphs are from 2026-12-27, with the same builds and official llama.cpp b13713 as the standard. The other AMD
+numbers on this page are from 2026-12-25: stew675's release r630 (`v20-9c6a37dab-r630`), kv-window without any change
 of ours, kv-stream as our branch on the same release. AMD Radeon RX 9070 16 GB, Ryzen 9 5900X, 64 GB DDR4, PCIe 4.0 x16,
 ROCm 10.2, with the desktop running on the same card. Greedy, 200 tokens written at each depth, 8-bit K and 4-bit V
 cache. The pairs without drafting are averages of two or three runs that agree within 1%; the 256K rows are one run each.
 Card memory is what the server uses, without the desktop. It is one computer: on another the numbers will differ.
 
-The laptop numbers are from 2026-12-23: Raymond Huang's V3.3 with our patches, 8-bit K and V cache, GTX 1650 Max-Q 4 GB,
+The other laptop numbers are from 2026-12-23: Raymond Huang's V3.3 with our patches, 8-bit K and V cache, GTX 1650 Max-Q 4 GB,
 Core i7-9750H, 32 GB. Do not compare them with the desktop: the models and settings differ.
 
 Every number is in `kvstream/results/`, and the scripts are in `kvstream/bench/`. Earlier results are on the page of [tested systems](./systems.html) and on the page of each idea.
